@@ -1,4 +1,4 @@
-# Costflow
+# CostFlow
 REST API for tracking personal expenses. 
 Allows users to create, view, update and delete expenses and incomes, 
 filter them by category and time period, and view summaries of their spending.
