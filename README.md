@@ -51,7 +51,7 @@ filter them by category and time period, and view summaries of their spending.
 | `OTHER`            | Expenses that do not fit other categories            |
 
 ### Income
-| Kenttä        | Java-tyyppi    | Kuvaus                    |
+| Field         | Type           | Description               |
 |---------------|----------------|---------------------------|
 | `id`          | `UUID`         | Unique ID (Primary Key)   |
 | `description` | `String`       | Description of income     |
