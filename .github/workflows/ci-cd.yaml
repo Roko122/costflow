@@ -1,0 +1,29 @@
+name: CI/CD
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup Java
+        uses: actions/setup-java@v6.1.0
+        with:
+          distribution: corretto
+          java-version: 27
+
+      - name: Run tests
+        run: mvn clean test
+
+      - name: Upload JaCoCo test coverage report
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: jacoco-report
+          path: target/site/jacoco/
