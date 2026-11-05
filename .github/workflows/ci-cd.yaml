@@ -6,9 +6,25 @@ on:
       - main
 
 jobs:
-  tests:
+  code-style:
+    name: Code Style
     runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
 
+      - name: Setup Java
+        uses: actions/setup-java@v6.1.0
+        with:
+          distribution: corretto
+          java-version: 27
+
+      - name: Run code style checks
+        run: mvn clean validate
+
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v7.0.1

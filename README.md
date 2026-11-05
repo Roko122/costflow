@@ -159,7 +159,7 @@ GitHub Actions is used to automate the development pipeline.
 costflow/
 ├── .github/
 │   └── workflows/
-│       └── ci-cd.yaml              # GitHub Actions CI/CD pipeline
+│       └── ci-cd.yaml                              # GitHub Actions CI/CD pipeline
 ├── src/
 │   ├── main/
 │   │   ├── java/
@@ -202,6 +202,9 @@ costflow/
 │       └── resources/
 │           ├── application-test.yaml               # Test-profile config
 │           └── application.yaml                    # Test configuration
+├── config/
+│   └── checkstyle/
+│       └── checkstyle.xml                          # Checkstyle rules
 ├── .gitattributes
 ├── .gitignore
 ├── Dockerfile
@@ -218,6 +221,10 @@ Clone the repository:
 ```bash
 git clone https://github.com/Roko122/costflow.git
 ```
+Check code style with Checkstyle:
+```bash
+.\mvnw validate
+````
 
 Run tests and get JaCoCo test coverage:
 ```bash
