@@ -20,7 +20,7 @@ jobs:
           java-version: 27
 
       - name: Run code style checks
-        run: mvc clean validate
+        run: mvn clean validate
 
       - name: Run tests
         run: mvn clean test
