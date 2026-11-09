@@ -1,0 +1,37 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Source and Maven tooling — the image only needs the built jar
+src/
+pom.xml
+mvnw
+mvnw.cmd
+.mvn/
+
+# Build output, except the Spring Boot jar itself
+# (negation requires target/*, not target/)
+target/*
+!target/*.jar
+
+# IDE / editor files
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+
+# CI and dev tooling
+.github/
+.agents/
+config/
+
+# Docker files themselves
+Dockerfile
+.dockerignore
+
+# Docs
+README.md
+LICENSE
+HELP.md
