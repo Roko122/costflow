@@ -11,7 +11,7 @@
 
     <groupId>fi.rkrs</groupId>
     <artifactId>costflow</artifactId>
-    <version>0.0.3</version>
+    <version>0.0.4</version>
     <name>costflow</name>
     <description>costflow</description>
 
@@ -69,6 +69,14 @@
 
     <build>
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <proc>full</proc>
+                </configuration>
+            </plugin>
+
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
