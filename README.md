@@ -178,6 +178,8 @@ costflow/
 │   │   │       │       ├── ExpenseResponse.java
 │   │   │       │       ├── IncomeResponse.java
 │   │   │       │       └── SummaryResponse.java
+│   │   │       ├── exception/
+│   │   │       │   └── ExpenseNotFoundException.java # Expense not found exception
 │   │   │       ├── model/
 │   │   │       │   ├── Expense.java                # Expense entity
 │   │   │       │   ├── ExpenseCategory.java        # Expense category enum
