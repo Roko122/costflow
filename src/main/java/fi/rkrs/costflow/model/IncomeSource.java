@@ -2,8 +2,11 @@ package fi.rkrs.costflow.model;
 
 public enum IncomeSource {
     SALARY,
-    FREELANCE,
+    SOCIAL_BENEFITS,
+    BUSINESS,
     INVESTMENTS,
-    GIFTS,
+    RENTAL_INCOME,
+    GIFT,
+    REFUND,
     OTHER
 }

@@ -25,7 +25,7 @@ class IncomeRepositoryTests {
     @Test
     void findBySourceReturnsOnlyIncomesFromThatSource() {
         incomeRepository.save(createIncome("Monthly salary", "3200.00", IncomeSource.SALARY, LocalDate.of(2026, 11, 1)));
-        incomeRepository.save(createIncome("Freelance project", "450.00", IncomeSource.FREELANCE, LocalDate.of(2026, 11, 5)));
+        incomeRepository.save(createIncome("BUSINESS project", "450.00", IncomeSource.BUSINESS, LocalDate.of(2026, 11, 5)));
         incomeRepository.save(createIncome("Dividends", "120.50", IncomeSource.INVESTMENTS, LocalDate.of(2026, 11, 10)));
 
         List<Income> result = incomeRepository.findBySource(IncomeSource.SALARY);
@@ -46,7 +46,7 @@ class IncomeRepositoryTests {
     @Test
     void findByDateBetweenReturnsOnlyIncomesWithinRange() {
         incomeRepository.save(createIncome("Monthly salary", "3200.00", IncomeSource.SALARY, LocalDate.of(2026, 11, 1)));
-        incomeRepository.save(createIncome("Freelance project", "450.00", IncomeSource.FREELANCE, LocalDate.of(2026, 11, 15)));
+        incomeRepository.save(createIncome("BUSINESS project", "450.00", IncomeSource.BUSINESS, LocalDate.of(2026, 11, 15)));
         incomeRepository.save(createIncome("Dividends", "120.50", IncomeSource.INVESTMENTS, LocalDate.of(2026, 11, 30)));
 
         List<Income> result = incomeRepository.findByDateBetween(
@@ -71,7 +71,7 @@ class IncomeRepositoryTests {
     @Test
     void findBySourceAndDateBetweenReturnsIncomesMatchingBothCriteria() {
         incomeRepository.save(createIncome("Monthly salary", "3200.00", IncomeSource.SALARY, LocalDate.of(2026, 11, 5)));
-        incomeRepository.save(createIncome("Freelance project", "450.00", IncomeSource.FREELANCE, LocalDate.of(2026, 11, 10)));
+        incomeRepository.save(createIncome("BUSINESS project", "450.00", IncomeSource.BUSINESS, LocalDate.of(2026, 11, 10)));
         incomeRepository.save(createIncome("Second salary entry", "500.00", IncomeSource.SALARY, LocalDate.of(2026, 11, 20)));
 
         List<Income> result = incomeRepository.findBySourceAndDateBetween(
