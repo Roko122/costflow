@@ -24,19 +24,19 @@ class ExpenseRepositoryTests {
 
     @Test
     void findByCategoryReturnsOnlyExpensesInThatCategory() {
-        expenseRepository.save(createExpense("Groceries", "45.90", ExpenseCategory.FOOD, LocalDate.of(2026, 11, 1)));
-        expenseRepository.save(createExpense("Bus ticket", "2.80", ExpenseCategory.TRANSPORT, LocalDate.of(2026, 11, 2)));
-        expenseRepository.save(createExpense("Dinner out", "32.50", ExpenseCategory.FOOD, LocalDate.of(2026, 11, 3)));
+        expenseRepository.save(createExpense("Groceries", "45.90", ExpenseCategory.GROCERIES, LocalDate.of(2026, 11, 1)));
+        expenseRepository.save(createExpense("Bus ticket", "2.80", ExpenseCategory.PUBLIC_TRANSPORT, LocalDate.of(2026, 11, 2)));
+        expenseRepository.save(createExpense("Dinner out", "32.50", ExpenseCategory.RESTAURANTS, LocalDate.of(2026, 11, 3)));
 
-        List<Expense> result = expenseRepository.findByCategory(ExpenseCategory.FOOD);
+        List<Expense> result = expenseRepository.findByCategory(ExpenseCategory.GROCERIES);
 
-        assertThat(result).hasSize(2);
-        assertThat(result).allMatch(expense -> expense.getCategory() == ExpenseCategory.FOOD);
+        assertThat(result).hasSize(1);
+        assertThat(result).allMatch(expense -> expense.getCategory() == ExpenseCategory.GROCERIES);
     }
 
     @Test
     void findByCategoryReturnsEmptyListWhenCategoryNotFound() {
-        expenseRepository.save(createExpense("Rent", "850.00", ExpenseCategory.RENT, LocalDate.of(2026, 11, 1)));
+        expenseRepository.save(createExpense("Rent", "850.00", ExpenseCategory.HOUSING, LocalDate.of(2026, 11, 1)));
 
         List<Expense> result = expenseRepository.findByCategory(ExpenseCategory.OTHER);
 
@@ -45,9 +45,9 @@ class ExpenseRepositoryTests {
 
     @Test
     void findByDateBetweenReturnsOnlyExpensesWithinRange() {
-        expenseRepository.save(createExpense("Groceries", "45.90", ExpenseCategory.FOOD, LocalDate.of(2026, 11, 1)));
-        expenseRepository.save(createExpense("Bus ticket", "2.80", ExpenseCategory.TRANSPORT, LocalDate.of(2026, 11, 15)));
-        expenseRepository.save(createExpense("Dinner out", "32.50", ExpenseCategory.FOOD, LocalDate.of(2026, 11, 30)));
+        expenseRepository.save(createExpense("Groceries", "45.90", ExpenseCategory.GROCERIES, LocalDate.of(2026, 11, 1)));
+        expenseRepository.save(createExpense("Bus ticket", "2.80", ExpenseCategory.PUBLIC_TRANSPORT, LocalDate.of(2026, 11, 15)));
+        expenseRepository.save(createExpense("Dinner out", "32.50", ExpenseCategory.RESTAURANTS, LocalDate.of(2026, 11, 30)));
 
         List<Expense> result = expenseRepository.findByDateBetween(
                 LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 15));
@@ -59,8 +59,8 @@ class ExpenseRepositoryTests {
 
     @Test
     void findByDateBetweenIsInclusiveOnBothBoundaries() {
-        expenseRepository.save(createExpense("Groceries", "45.90", ExpenseCategory.FOOD, LocalDate.of(2026, 11, 1)));
-        expenseRepository.save(createExpense("Dinner out", "32.50", ExpenseCategory.FOOD, LocalDate.of(2026, 11, 30)));
+        expenseRepository.save(createExpense("Groceries", "45.90", ExpenseCategory.GROCERIES, LocalDate.of(2026, 11, 1)));
+        expenseRepository.save(createExpense("Dinner out", "32.50", ExpenseCategory.RESTAURANTS, LocalDate.of(2026, 11, 30)));
 
         List<Expense> result = expenseRepository.findByDateBetween(
                 LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30));
@@ -70,12 +70,12 @@ class ExpenseRepositoryTests {
 
     @Test
     void findByCategoryAndDateBetweenReturnsExpensesMatchingBothCriteria() {
-        expenseRepository.save(createExpense("Groceries", "45.90", ExpenseCategory.FOOD, LocalDate.of(2026, 11, 5)));
-        expenseRepository.save(createExpense("Bus ticket", "2.80", ExpenseCategory.TRANSPORT, LocalDate.of(2026, 11, 10)));
-        expenseRepository.save(createExpense("Dinner out", "32.50", ExpenseCategory.FOOD, LocalDate.of(2026, 11, 20)));
+        expenseRepository.save(createExpense("Groceries", "45.90", ExpenseCategory.GROCERIES, LocalDate.of(2026, 11, 5)));
+        expenseRepository.save(createExpense("Bus ticket", "2.80", ExpenseCategory.PUBLIC_TRANSPORT, LocalDate.of(2026, 11, 10)));
+        expenseRepository.save(createExpense("Dinner out", "32.50", ExpenseCategory.RESTAURANTS, LocalDate.of(2026, 11, 20)));
 
         List<Expense> result = expenseRepository.findByCategoryAndDateBetween(
-                ExpenseCategory.FOOD, LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 10));
+                ExpenseCategory.GROCERIES, LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 10));
 
         assertThat(result).hasSize(1);
         assertThat(result.getFirst().getDescription()).isEqualTo("Groceries");
@@ -83,7 +83,7 @@ class ExpenseRepositoryTests {
 
     @Test
     void savedExpenseHasGeneratedUuidId() {
-        Expense saved = expenseRepository.save(createExpense("Groceries", "45.90", ExpenseCategory.FOOD, LocalDate.of(2026, 11, 5)));
+        Expense saved = expenseRepository.save(createExpense("Groceries", "45.90", ExpenseCategory.GROCERIES, LocalDate.of(2026, 11, 5)));
 
         assertThat(saved.getId()).isNotNull();
         assertThat(expenseRepository.findById(saved.getId())).isPresent();
