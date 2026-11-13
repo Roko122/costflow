@@ -69,14 +69,22 @@
 
     <build>
         <plugins>
-            <!-- JDK 23+ vaatii proc=full-lipun: javac ei enää aja
-                 annotaatioprosessoreita oletuksena, joten ilman tätä
-                 Lombokia ei ajeta ja testikäännös epäonnistuu. -->
+            <!-- JDK 23+:ssä javac ei enää aja annotaatioprosessoreita
+                 oletuksena, joten Lombok määritellään eksplisiittisesti
+                 prosessoripolulle — ilman tätä Lombokia ei ajeta ja
+                 testikäännös epäonnistuu. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.16.0</version>
                 <configuration>
-                    <proc>full</proc>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
                 </configuration>
             </plugin>
 
