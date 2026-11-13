@@ -69,6 +69,9 @@
 
     <build>
         <plugins>
+            <!-- JDK 23+ vaatii proc=full-lipun: javac ei enää aja
+                 annotaatioprosessoreita oletuksena, joten ilman tätä
+                 Lombokia ei ajeta ja testikäännös epäonnistuu. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
