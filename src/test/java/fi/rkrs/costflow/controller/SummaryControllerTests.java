@@ -1,7 +1,80 @@
 package fi.rkrs.costflow.controller;
 
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(SummaryControllerTests.class)
-public class SummaryControllerTests {
+import fi.rkrs.costflow.dto.response.SummaryResponse;
+import fi.rkrs.costflow.model.ExpenseCategory;
+import fi.rkrs.costflow.service.SummaryService;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+@WebMvcTest(SummaryController.class)
+class SummaryControllerTests {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private SummaryService summaryService;
+
+    private SummaryResponse summary() {
+        return new SummaryResponse(
+                new BigDecimal("1500.00"),
+                new BigDecimal("88.70"),
+                new BigDecimal("1411.30"),
+                Map.of(
+                        ExpenseCategory.RESTAURANTS, new BigDecimal("45.50"),
+                        ExpenseCategory.ENTERTAINMENT, new BigDecimal("15.00")));
+    }
+
+    @Test
+    void getSummaryReturns200WithFullSummary() throws Exception {
+        when(summaryService.getSummary()).thenReturn(summary());
+
+        mockMvc.perform(get("/api/v1/summary"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalIncome").value(1500.00))
+                .andExpect(jsonPath("$.totalExpenses").value(88.70))
+                .andExpect(jsonPath("$.balance").value(1411.30))
+                .andExpect(jsonPath("$.categoryTotals.RESTAURANTS").value(45.50))
+                .andExpect(jsonPath("$.categoryTotals.ENTERTAINMENT").value(15.00));
+
+        verify(summaryService).getSummary();
+    }
+
+    @Test
+    void getSummaryByDateRangeReturnsFilteredSummary() throws Exception {
+        LocalDate start = LocalDate.of(2026, 10, 1);
+        LocalDate end = LocalDate.of(2026, 10, 31);
+        when(summaryService.getSummary(start, end)).thenReturn(summary());
+
+        mockMvc.perform(get("/api/v1/summary")
+                        .param("startDate", "2026-10-01")
+                        .param("endDate", "2026-10-31"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.balance").value(1411.30));
+
+        verify(summaryService).getSummary(start, end);
+    }
+
+    @Test
+    void getSummaryWithInvalidDateRangeReturns400() throws Exception {
+        when(summaryService.getSummary(LocalDate.of(2026, 11, 30), LocalDate.of(2026, 11, 1)))
+                .thenThrow(new IllegalArgumentException("Start date cannot be after end date"));
+
+        mockMvc.perform(get("/api/v1/summary")
+                        .param("startDate", "2026-11-30")
+                        .param("endDate", "2026-11-01"))
+                .andExpect(status().isBadRequest());
+    }
 }
