@@ -1,4 +1,12 @@
 package fi.rkrs.costflow.dto.response;
 
-public record SummaryResponse() {
+import fi.rkrs.costflow.model.ExpenseCategory;
+import java.math.BigDecimal;
+import java.util.Map;
+
+public record SummaryResponse(
+        BigDecimal totalIncome,
+        BigDecimal totalExpenses,
+        BigDecimal balance,
+        Map<ExpenseCategory, BigDecimal> categoryTotals) {
 }
