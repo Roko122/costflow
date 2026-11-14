@@ -75,6 +75,15 @@ public class ExpenseService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<ExpenseResponse> getByCategoryAndDateBetween(
+            ExpenseCategory category, LocalDate startDate, LocalDate endDate) {
+        validateDateRange(startDate, endDate);
+        return expenseRepository.findByCategoryAndDateBetween(category, startDate, endDate).stream()
+                .map(ExpenseResponse::from)
+                .toList();
+    }
+
     private void validateDateRange(LocalDate startDate, LocalDate endDate) {
         if (startDate.isAfter(endDate)) {
             throw new IllegalArgumentException("Start date cannot be after end date");
