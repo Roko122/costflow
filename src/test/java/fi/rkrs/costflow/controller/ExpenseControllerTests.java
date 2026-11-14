@@ -1,5 +1,6 @@
 package fi.rkrs.costflow.controller;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
@@ -70,7 +71,43 @@ class ExpenseControllerTests {
         mockMvc.perform(post("/api/v1/expenses")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestJson("", "-1", "2026-11-02")))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value(containsString("amount: must be greater than 0")))
+                .andExpect(jsonPath("$.error").value(containsString("description: must not be blank")));
+    }
+
+    @Test
+    void createWithZeroAmountReturns400() throws Exception {
+        mockMvc.perform(post("/api/v1/expenses")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson("Lunch", "0", "2026-11-02")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("amount: must be greater than 0"));
+    }
+
+    @Test
+    void createWithFutureDateReturns400() throws Exception {
+        mockMvc.perform(post("/api/v1/expenses")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson("Lunch", "9.50", "2099-01-01")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("date: must be a date in the past or in the present"));
+    }
+
+    @Test
+    void createWithUnknownCategoryReturns400() throws Exception {
+        mockMvc.perform(post("/api/v1/expenses")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"description\":\"Lunch\",\"amount\":\"9.50\",\"category\":\"FOO\",\"date\":\"2026-11-02\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Malformed request body"));
+    }
+
+    @Test
+    void getAllWithUnknownCategoryParamReturns400() throws Exception {
+        mockMvc.perform(get("/api/v1/expenses").param("category", "FOO"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Invalid value for parameter: category"));
     }
 
     @Test
