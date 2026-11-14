@@ -75,6 +75,14 @@ public class IncomeService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<IncomeResponse> getBySourceAndDateBetween(IncomeSource source, LocalDate startDate, LocalDate endDate) {
+        validateDateRange(startDate, endDate);
+        return incomeRepository.findBySourceAndDateBetween(source, startDate, endDate).stream()
+                .map(IncomeResponse::from)
+                .toList();
+    }
+
     private void validateDateRange(LocalDate startDate, LocalDate endDate) {
         if (startDate.isAfter(endDate)) {
             throw new IllegalArgumentException("Start date cannot be after end date");
