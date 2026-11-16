@@ -1,5 +1,6 @@
 package fi.rkrs.costflow.controller;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
@@ -71,7 +72,34 @@ class IncomeControllerTests {
         mockMvc.perform(post("/api/v1/incomes")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestJson("", "-1", "2026-11-02")))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value(containsString("amount: must be greater than 0")))
+                .andExpect(jsonPath("$.error").value(containsString("description: must not be blank")));
+    }
+
+    @Test
+    void createWithFutureDateReturns400() throws Exception {
+        mockMvc.perform(post("/api/v1/incomes")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson("Monthly salary", "2500.00", "2099-01-01")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("date: must be a date in the past or in the present"));
+    }
+
+    @Test
+    void createWithUnknownSourceReturns400() throws Exception {
+        mockMvc.perform(post("/api/v1/incomes")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"description\":\"Salary\",\"amount\":\"2500.00\",\"source\":\"FOO\",\"date\":\"2026-11-02\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Malformed request body"));
+    }
+
+    @Test
+    void getAllWithUnknownSourceParamReturns400() throws Exception {
+        mockMvc.perform(get("/api/v1/incomes").param("source", "FOO"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Invalid value for parameter: source"));
     }
 
     @Test
