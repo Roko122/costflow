@@ -1,7 +1,97 @@
 package fi.rkrs.costflow.controller;
 
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import static org.hamcrest.Matchers.containsString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(ExceptionController.class)
-public class ExceptionControllerTests {
+import fi.rkrs.costflow.exception.ExpenseNotFoundException;
+import fi.rkrs.costflow.exception.IncomeNotFoundException;
+import fi.rkrs.costflow.service.ExpenseService;
+import fi.rkrs.costflow.service.IncomeService;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+@WebMvcTest({ExpenseController.class, IncomeController.class})
+class ExceptionControllerTests {
+
+    private static final UUID MISSING_ID = UUID.fromString("00000000-0000-0000-0000-000000000000");
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private ExpenseService expenseService;
+
+    @MockitoBean
+    private IncomeService incomeService;
+
+    @Test
+    void missingExpenseReturnsConsistent404Response() throws Exception {
+        when(expenseService.getById(MISSING_ID)).thenThrow(new ExpenseNotFoundException(MISSING_ID));
+
+        mockMvc.perform(get("/api/v1/expenses/{id}", MISSING_ID))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("Expense not found with id: " + MISSING_ID));
+    }
+
+    @Test
+    void missingIncomeReturnsConsistent404Response() throws Exception {
+        when(incomeService.getById(MISSING_ID)).thenThrow(new IncomeNotFoundException(MISSING_ID));
+
+        mockMvc.perform(get("/api/v1/incomes/{id}", MISSING_ID))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("Income not found with id: " + MISSING_ID));
+    }
+
+    @Test
+    void validationErrorReturnsConsistent400Response() throws Exception {
+        mockMvc.perform(post("/api/v1/expenses")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"description\":\"\",\"amount\":\"-1\",\"category\":\"OTHER\",\"date\":\"2026-11-02\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value(containsString("amount: must be greater than 0")))
+                .andExpect(jsonPath("$.error").value(containsString("description: must not be blank")));
+    }
+
+    @Test
+    void invalidDateParameterReturns400Response() throws Exception {
+        mockMvc.perform(get("/api/v1/expenses").param("startDate", "not-a-date"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Invalid value for parameter: startDate"));
+    }
+
+    @Test
+    void unknownPathReturns404Response() throws Exception {
+        mockMvc.perform(get("/api/v1/nothing"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("Resource not found"));
+    }
+
+    @Test
+    void unsupportedMethodReturns405Response() throws Exception {
+        mockMvc.perform(get("/api/v1/expenses/{id}", MISSING_ID).with(request -> {
+                    request.setMethod("PATCH");
+                    return request;
+                }))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(jsonPath("$.error").value("Method not allowed"));
+    }
+
+    @Test
+    void unexpectedExceptionReturns500ResponseWithoutCrashing() throws Exception {
+        when(expenseService.getById(eq(MISSING_ID))).thenThrow(new RuntimeException("database exploded"));
+
+        mockMvc.perform(get("/api/v1/expenses/{id}", MISSING_ID))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.error").value("Internal server error"));
+    }
 }
