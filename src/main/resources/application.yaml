@@ -24,3 +24,8 @@ spring:
 logging:
   level:
     fi.rkrs.costflow: DEBUG
+
+springdoc:
+  swagger-ui:
+    url: /openapi.yaml
+    disable-swagger-default-url: true

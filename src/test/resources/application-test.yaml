@@ -11,4 +11,4 @@ spring:
 
 logging:
   level:
-    fi.example: INFO
+    fi.rkrs.costflow: INFO

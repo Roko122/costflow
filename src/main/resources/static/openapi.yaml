@@ -1,0 +1,610 @@
+openapi: 3.0.3
+info:
+  title: CostFlow API
+  description: |
+    REST API for tracking personal expenses and incomes.
+
+    Allows users to create, view, update and delete expenses and incomes,
+    filter them by category/source and time period, and view summaries
+    of their spending.
+  version: 1.0.0
+  contact:
+    name: CostFlow
+    url: https://github.com/Roko122/costflow
+
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+
+tags:
+  - name: Expenses
+    description: Manage personal expenses
+  - name: Incomes
+    description: Manage personal incomes
+  - name: Summary
+    description: Aggregated income and spending summaries
+
+paths:
+  /api/v1/expenses:
+    get:
+      tags:
+        - Expenses
+      summary: List expenses
+      description: >
+        Returns all expenses. Optional filters can be combined:
+
+        - `category` only - expenses in the given category
+
+        - `startDate` and `endDate` together - expenses within the date range (inclusive)
+
+        - `category` with both dates - expenses in the category within the date range
+
+        Note: `startDate` must not be after `endDate`.
+      operationId: listExpenses
+      parameters:
+        - $ref: '#/components/parameters/ExpenseCategoryFilter'
+        - $ref: '#/components/parameters/StartDate'
+        - $ref: '#/components/parameters/EndDate'
+      responses:
+        '200':
+          description: List of expenses (possibly empty)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ExpenseResponse'
+              example:
+                - id: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  description: Lunch
+                  amount: 9.50
+                  category: RESTAURANTS
+                  date: '2026-11-02'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    post:
+      tags:
+        - Expenses
+      summary: Create an expense
+      operationId: createExpense
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateExpenseRequest'
+            example:
+              description: Lunch
+              amount: 9.50
+              category: RESTAURANTS
+              date: '2026-11-02'
+      responses:
+        '201':
+          description: Expense created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/v1/expenses/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ExpenseId'
+    get:
+      tags:
+        - Expenses
+      summary: Get an expense by ID
+      operationId: getExpense
+      responses:
+        '200':
+          description: The expense
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/ExpenseNotFound'
+    put:
+      tags:
+        - Expenses
+      summary: Update an expense
+      description: Replaces all fields of the expense with the given request body.
+      operationId: updateExpense
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateExpenseRequest'
+            example:
+              description: Lunch with dessert
+              amount: 14.50
+              category: RESTAURANTS
+              date: '2026-11-02'
+      responses:
+        '200':
+          description: Expense updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/ExpenseNotFound'
+    delete:
+      tags:
+        - Expenses
+      summary: Delete an expense
+      operationId: deleteExpense
+      responses:
+        '204':
+          description: Expense deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/ExpenseNotFound'
+
+  /api/v1/incomes:
+    get:
+      tags:
+        - Incomes
+      summary: List incomes
+      description: >
+        Returns all incomes. Optional filters can be combined:
+
+        - `source` only - incomes from the given source
+
+        - `startDate` and `endDate` together - incomes within the date range (inclusive)
+
+        - `source` with both dates - incomes from the source within the date range
+
+        Note: `startDate` must not be after `endDate`.
+      operationId: listIncomes
+      parameters:
+        - $ref: '#/components/parameters/IncomeSourceFilter'
+        - $ref: '#/components/parameters/StartDate'
+        - $ref: '#/components/parameters/EndDate'
+      responses:
+        '200':
+          description: List of incomes (possibly empty)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/IncomeResponse'
+              example:
+                - id: 8c2f1b0e-9d4a-4c3b-8e1f-2a5b6c7d8e9f
+                  description: November salary
+                  amount: 2500.00
+                  source: SALARY
+                  date: '2026-11-15'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    post:
+      tags:
+        - Incomes
+      summary: Create an income
+      operationId: createIncome
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateIncomeRequest'
+            example:
+              description: November salary
+              amount: 2500.00
+              source: SALARY
+              date: '2026-11-15'
+      responses:
+        '201':
+          description: Income created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncomeResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/v1/incomes/{id}:
+    parameters:
+      - $ref: '#/components/parameters/IncomeId'
+    get:
+      tags:
+        - Incomes
+      summary: Get an income by ID
+      operationId: getIncome
+      responses:
+        '200':
+          description: The income
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncomeResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/IncomeNotFound'
+    put:
+      tags:
+        - Incomes
+      summary: Update an income
+      description: Replaces all fields of the income with the given request body.
+      operationId: updateIncome
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateIncomeRequest'
+            example:
+              description: November salary (adjusted)
+              amount: 2600.00
+              source: SALARY
+              date: '2026-11-15'
+      responses:
+        '200':
+          description: Income updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncomeResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/IncomeNotFound'
+    delete:
+      tags:
+        - Incomes
+      summary: Delete an income
+      operationId: deleteIncome
+      responses:
+        '204':
+          description: Income deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/IncomeNotFound'
+
+  /api/v1/summary:
+    get:
+      tags:
+        - Summary
+      summary: Get a spending summary
+      description: >
+        Returns total income, total expenses, the balance
+        (total income minus total expenses) and expense totals per category.
+
+        When both `startDate` and `endDate` are provided, only entries within
+        the date range (inclusive) are included. `startDate` must not be after
+        `endDate`. Without date parameters, all entries are included.
+      operationId: getSummary
+      parameters:
+        - $ref: '#/components/parameters/StartDate'
+        - $ref: '#/components/parameters/EndDate'
+      responses:
+        '200':
+          description: The summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SummaryResponse'
+              example:
+                totalIncome: 1500.00
+                totalExpenses: 88.70
+                balance: 1411.30
+                categoryTotals:
+                  RESTAURANTS: 45.50
+                  PUBLIC_TRANSPORT: 3.20
+                  ENTERTAINMENT: 15.00
+                  SHOPPING: 25.00
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+components:
+  parameters:
+    ExpenseId:
+      name: id
+      in: path
+      required: true
+      description: Identifier of the expense
+      schema:
+        type: string
+        format: uuid
+    IncomeId:
+      name: id
+      in: path
+      required: true
+      description: Identifier of the income
+      schema:
+        type: string
+        format: uuid
+    ExpenseCategoryFilter:
+      name: category
+      in: query
+      required: false
+      description: Filter expenses by category
+      schema:
+        $ref: '#/components/schemas/ExpenseCategory'
+    IncomeSourceFilter:
+      name: source
+      in: query
+      required: false
+      description: Filter incomes by source
+      schema:
+        $ref: '#/components/schemas/IncomeSource'
+    StartDate:
+      name: startDate
+      in: query
+      required: false
+      description: Start of the date range (inclusive). Must not be after `endDate`.
+      schema:
+        type: string
+        format: date
+      example: '2026-10-01'
+    EndDate:
+      name: endDate
+      in: query
+      required: false
+      description: End of the date range (inclusive)
+      schema:
+        type: string
+        format: date
+      example: '2026-10-31'
+
+  schemas:
+    ExpenseCategory:
+      type: string
+      description: Category of an expense
+      enum:
+        - GROCERIES
+        - RESTAURANTS
+        - CAR
+        - PUBLIC_TRANSPORT
+        - HOUSING
+        - UTILITIES
+        - HEALTH
+        - CLOTHING
+        - ENTERTAINMENT
+        - SUBSCRIPTIONS
+        - SHOPPING
+        - TRAVEL
+        - EDUCATION
+        - PERSONAL_CARE
+        - INSURANCE
+        - OTHER
+      x-enum-descriptions:
+        - Groceries and everyday food purchases
+        - Restaurants, cafés and takeaways
+        - Car-related expenses, including fuel and maintenance
+        - Public transportation tickets and passes
+        - Rent and other housing costs
+        - Electricity, water and other utility bills
+        - Healthcare, medicine and medical expenses
+        - Clothes, shoes and accessories
+        - Entertainment and leisure activities
+        - Recurring subscriptions and memberships
+        - General purchases and consumer goods
+        - Travel, accommodation and holidays
+        - Education, courses and study materials
+        - Hygiene, cosmetics and personal care
+        - Insurance payments
+        - Expenses that do not fit other categories
+
+    IncomeSource:
+      type: string
+      description: Source of an income
+      enum:
+        - SALARY
+        - SOCIAL_BENEFITS
+        - BUSINESS
+        - INVESTMENTS
+        - RENTAL_INCOME
+        - GIFT
+        - REFUND
+        - OTHER
+      x-enum-descriptions:
+        - Salary and wages
+        - Social benefits and financial support, such as student aid, housing allowance and unemployment benefits
+        - Business and self-employment income
+        - Investment returns and dividends
+        - Rental income from properties
+        - Money received as a gift
+        - Refunds and reimbursements
+        - Income that does not fit other categories
+
+    CreateExpenseRequest:
+      type: object
+      description: Request body for creating and updating expenses
+      required:
+        - description
+        - amount
+        - category
+        - date
+      properties:
+        description:
+          type: string
+          description: Description of the expense
+          minLength: 1
+          example: Lunch
+        amount:
+          type: number
+          format: double
+          description: Amount of the expense in euros. Must be greater than zero.
+          exclusiveMinimum: 0
+          example: 9.50
+        category:
+          $ref: '#/components/schemas/ExpenseCategory'
+        date:
+          type: string
+          format: date
+          description: Date of the expense. Cannot be in the future.
+          example: '2026-11-02'
+
+    CreateIncomeRequest:
+      type: object
+      description: Request body for creating and updating incomes
+      required:
+        - description
+        - amount
+        - source
+        - date
+      properties:
+        description:
+          type: string
+          description: Description of the income
+          minLength: 1
+          example: November salary
+        amount:
+          type: number
+          format: double
+          description: Amount of the income in euros. Must be greater than zero.
+          exclusiveMinimum: 0
+          example: 2500.00
+        source:
+          $ref: '#/components/schemas/IncomeSource'
+        date:
+          type: string
+          format: date
+          description: Date of the income. Cannot be in the future.
+          example: '2026-11-15'
+
+    ExpenseResponse:
+      type: object
+      description: An expense
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier of the expense
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+        description:
+          type: string
+          description: Description of the expense
+          example: Lunch
+        amount:
+          type: number
+          format: double
+          description: Amount of the expense in euros
+          example: 9.50
+        category:
+          $ref: '#/components/schemas/ExpenseCategory'
+        date:
+          type: string
+          format: date
+          description: Date of the expense
+          example: '2026-11-02'
+
+    IncomeResponse:
+      type: object
+      description: An income
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier of the income
+          example: 8c2f1b0e-9d4a-4c3b-8e1f-2a5b6c7d8e9f
+        description:
+          type: string
+          description: Description of the income
+          example: November salary
+        amount:
+          type: number
+          format: double
+          description: Amount of the income in euros
+          example: 2500.00
+        source:
+          $ref: '#/components/schemas/IncomeSource'
+        date:
+          type: string
+          format: date
+          description: Date of the income
+          example: '2026-11-15'
+
+    SummaryResponse:
+      type: object
+      description: Aggregated summary of incomes and expenses
+      properties:
+        totalIncome:
+          type: number
+          format: double
+          description: Sum of all (filtered) income amounts
+          example: 1500.00
+        totalExpenses:
+          type: number
+          format: double
+          description: Sum of all (filtered) expense amounts
+          example: 88.70
+        balance:
+          type: number
+          format: double
+          description: Total income minus total expenses
+          example: 1411.30
+        categoryTotals:
+          type: object
+          description: Expense totals grouped by category. Only categories with expenses are included.
+          additionalProperties:
+            type: number
+            format: double
+          example:
+            RESTAURANTS: 45.50
+            PUBLIC_TRANSPORT: 3.20
+            ENTERTAINMENT: 15.00
+            SHOPPING: 25.00
+
+    Error:
+      type: object
+      description: Error response returned by all error cases
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          description: Human-readable error message
+          example: "Expense not found with id: 3fa85f64-5717-4562-b3fc-2c963f66afa6"
+
+  responses:
+    BadRequest:
+      description: Bad request - invalid input, malformed request body, or invalid parameter value
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            validation:
+              summary: Validation failure
+              value:
+                error: 'amount: must be greater than 0'
+            malformedBody:
+              summary: Malformed request body
+              value:
+                error: Malformed request body
+            typeMismatch:
+              summary: Invalid parameter value
+              value:
+                error: 'Invalid value for parameter: startDate'
+            dateRange:
+              summary: Invalid date range
+              value:
+                error: Start date cannot be after end date
+    ExpenseNotFound:
+      description: Expense with the given ID was not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: 'Expense not found with id: 3fa85f64-5717-4562-b3fc-2c963f66afa6'
+    IncomeNotFound:
+      description: Income with the given ID was not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: 'Income not found with id: 8c2f1b0e-9d4a-4c3b-8e1f-2a5b6c7d8e9f'

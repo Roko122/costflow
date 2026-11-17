@@ -149,6 +149,13 @@ The API validates incoming data:
 - `400 Bad Request` - Invalid input
 - `404 Not Found` - Expense not found
 
+### API documentation (Swagger UI)
+The API is documented in a hand-written OpenAPI 3.0 spec: [`src/main/resources/static/openapi.yaml`](src/main/resources/static/openapi.yaml).
+
+When the application is running, the spec is viewable in Swagger UI:
+- Swagger UI: `http://localhost:8080/swagger-ui.html`
+- Static spec: `http://localhost:8080/openapi.yaml`
+
 ## CI/CD
 GitHub Actions is used to automate the development pipeline.
 - Tests are executed automatically when code is pushed to main or a pull request is created.
