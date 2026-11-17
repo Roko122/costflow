@@ -1,0 +1,22 @@
+meta {
+  name: Get income with unknown id returns 404
+  type: http
+  seq: 31
+}
+
+get {
+  url: {{baseUrl}}/api/v1/incomes/00000000-0000-0000-0000-000000000000
+  auth: none
+}
+
+tests {
+  test('should return 404 Not Found', () => {
+    expect(res.getStatus()).to.equal(404);
+  });
+
+  test('should return an error message', () => {
+    const body = res.getBody();
+    expect(body).to.have.property('error');
+    expect(body.error).to.include('Income not found');
+  });
+}

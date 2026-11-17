@@ -1,0 +1,16 @@
+meta {
+  name: Cleanup summary fixture income
+  type: http
+  seq: 40
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/incomes/{{summaryIncomeId}}
+  auth: none
+}
+
+tests {
+  test('should return 204 No Content', () => {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

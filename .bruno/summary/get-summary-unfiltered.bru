@@ -1,0 +1,25 @@
+meta {
+  name: Get summary without filters
+  type: http
+  seq: 37
+}
+
+get {
+  url: {{baseUrl}}/api/v1/summary
+  auth: none
+}
+
+tests {
+  test('should return 200 OK', () => {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test('summary should have the expected fields', () => {
+    const body = res.getBody();
+    expect(typeof body.totalIncome).to.equal('number');
+    expect(typeof body.totalExpenses).to.equal('number');
+    expect(typeof body.balance).to.equal('number');
+    expect(typeof body.categoryTotals).to.equal('object');
+    expect(body.categoryTotals).to.not.be.null;
+  });
+}

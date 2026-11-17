@@ -1,0 +1,32 @@
+meta {
+  name: List expenses filtered by category
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/v1/expenses?category=RESTAURANTS
+  auth: none
+}
+
+tests {
+  test('should return 200 OK', () => {
+    expect(res.getStatus()).to.equal(200);
+    const body = res.getBody();
+    expect(Array.isArray(body)).to.be.true;
+    expect(body.length).to.be.at.least(1);
+  });
+
+  test('all results should be in the requested category', () => {
+    const body = res.getBody();
+    for (const expense of body) {
+      expect(expense.category).to.equal('RESTAURANTS');
+    }
+  });
+
+  test('the created expense should be included', () => {
+    const body = res.getBody();
+    const ids = body.map((e) => e.id);
+    expect(ids).to.include(bru.getVar('expenseId'));
+  });
+}

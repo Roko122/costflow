@@ -1,0 +1,21 @@
+meta {
+  name: Get income with invalid uuid returns 400
+  type: http
+  seq: 32
+}
+
+get {
+  url: {{baseUrl}}/api/v1/incomes/not-a-uuid
+  auth: none
+}
+
+tests {
+  test('should return 400 Bad Request', () => {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test('should return an error message', () => {
+    const body = res.getBody();
+    expect(body).to.have.property('error');
+  });
+}

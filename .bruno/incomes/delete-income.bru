@@ -1,0 +1,16 @@
+meta {
+  name: Delete income
+  type: http
+  seq: 25
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/incomes/{{incomeId}}
+  auth: none
+}
+
+tests {
+  test('should return 204 No Content', () => {
+    expect(res.getStatus()).to.equal(204);
+  });
+}
