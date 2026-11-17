@@ -1,0 +1,31 @@
+meta {
+  name: Create expense with empty description returns 400
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/api/v1/expenses
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "description": "",
+    "amount": 9.5,
+    "category": "RESTAURANTS",
+    "date": "2026-11-01"
+  }
+}
+
+tests {
+  test('should return 400 Bad Request', () => {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test('should return an error message', () => {
+    const body = res.getBody();
+    expect(body).to.have.property('error');
+  });
+}

@@ -1,0 +1,8 @@
+{
+  "version": "1",
+  "name": "CostFlow E2E",
+  "type": "collection",
+  "ignore": [
+    ".git"
+  ]
+}

@@ -1,0 +1,30 @@
+meta {
+  name: Create fixture expense for summary
+  type: http
+  seq: 34
+}
+
+post {
+  url: {{baseUrl}}/api/v1/expenses
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "description": "E2E summary expense",
+    "amount": 25,
+    "category": "EDUCATION",
+    "date": "2020-01-10"
+  }
+}
+
+tests {
+  test('should return 201 Created', () => {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test('should store expense id for later requests', () => {
+    bru.setVar('summaryExpenseId', res.getBody().id);
+  });
+}

@@ -1,0 +1,35 @@
+meta {
+  name: Update income
+  type: http
+  seq: 24
+}
+
+put {
+  url: {{baseUrl}}/api/v1/incomes/{{incomeId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "description": "E2E salary adjusted",
+    "amount": 2600,
+    "source": "SALARY",
+    "date": "2026-11-05"
+  }
+}
+
+tests {
+  test('should return 200 OK', () => {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test('should return the updated income', () => {
+    const body = res.getBody();
+    expect(body.id).to.equal(bru.getVar('incomeId'));
+    expect(body.description).to.equal('E2E salary adjusted');
+    expect(body.amount).to.equal(2600);
+    expect(body.source).to.equal('SALARY');
+    expect(body.date).to.equal('2026-11-05');
+  });
+}

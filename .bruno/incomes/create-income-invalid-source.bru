@@ -1,0 +1,31 @@
+meta {
+  name: Create income with invalid source returns 400
+  type: http
+  seq: 28
+}
+
+post {
+  url: {{baseUrl}}/api/v1/incomes
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "description": "E2E invalid source",
+    "amount": 2500,
+    "source": "ALLOWANCE",
+    "date": "2026-11-05"
+  }
+}
+
+tests {
+  test('should return 400 Bad Request', () => {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test('should return an error message', () => {
+    const body = res.getBody();
+    expect(body).to.have.property('error');
+  });
+}

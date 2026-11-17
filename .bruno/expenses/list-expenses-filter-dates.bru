@@ -1,0 +1,32 @@
+meta {
+  name: List expenses filtered by date range
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/v1/expenses?startDate=2026-10-01&endDate=2026-11-10
+  auth: none
+}
+
+tests {
+  test('should return 200 OK', () => {
+    expect(res.getStatus()).to.equal(200);
+    const body = res.getBody();
+    expect(Array.isArray(body)).to.be.true;
+  });
+
+  test('all results should be inside the date range', () => {
+    const body = res.getBody();
+    for (const expense of body) {
+      expect(expense.date >= '2026-10-01').to.be.true;
+      expect(expense.date <= '2026-11-10').to.be.true;
+    }
+  });
+
+  test('the created expense should be included', () => {
+    const body = res.getBody();
+    const ids = body.map((e) => e.id);
+    expect(ids).to.include(bru.getVar('expenseId'));
+  });
+}

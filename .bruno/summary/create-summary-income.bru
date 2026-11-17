@@ -1,0 +1,30 @@
+meta {
+  name: Create fixture income for summary
+  type: http
+  seq: 35
+}
+
+post {
+  url: {{baseUrl}}/api/v1/incomes
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "description": "E2E summary income",
+    "amount": 100,
+    "source": "GIFT",
+    "date": "2020-01-05"
+  }
+}
+
+tests {
+  test('should return 201 Created', () => {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test('should store income id for later requests', () => {
+    bru.setVar('summaryIncomeId', res.getBody().id);
+  });
+}

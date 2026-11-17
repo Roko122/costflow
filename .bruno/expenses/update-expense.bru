@@ -1,0 +1,35 @@
+meta {
+  name: Update expense
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{baseUrl}}/api/v1/expenses/{{expenseId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "description": "E2E lunch with dessert",
+    "amount": 14.5,
+    "category": "RESTAURANTS",
+    "date": "2026-11-01"
+  }
+}
+
+tests {
+  test('should return 200 OK', () => {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test('should return the updated expense', () => {
+    const body = res.getBody();
+    expect(body.id).to.equal(bru.getVar('expenseId'));
+    expect(body.description).to.equal('E2E lunch with dessert');
+    expect(body.amount).to.equal(14.5);
+    expect(body.category).to.equal('RESTAURANTS');
+    expect(body.date).to.equal('2026-11-01');
+  });
+}

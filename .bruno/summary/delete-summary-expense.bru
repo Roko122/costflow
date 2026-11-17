@@ -1,0 +1,16 @@
+meta {
+  name: Cleanup summary fixture expense
+  type: http
+  seq: 39
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/expenses/{{summaryExpenseId}}
+  auth: none
+}
+
+tests {
+  test('should return 204 No Content', () => {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

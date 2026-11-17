@@ -1,0 +1,32 @@
+meta {
+  name: List incomes filtered by source
+  type: http
+  seq: 22
+}
+
+get {
+  url: {{baseUrl}}/api/v1/incomes?source=SALARY
+  auth: none
+}
+
+tests {
+  test('should return 200 OK', () => {
+    expect(res.getStatus()).to.equal(200);
+    const body = res.getBody();
+    expect(Array.isArray(body)).to.be.true;
+    expect(body.length).to.be.at.least(1);
+  });
+
+  test('all results should have the requested source', () => {
+    const body = res.getBody();
+    for (const income of body) {
+      expect(income.source).to.equal('SALARY');
+    }
+  });
+
+  test('the created income should be included', () => {
+    const body = res.getBody();
+    const ids = body.map((i) => i.id);
+    expect(ids).to.include(bru.getVar('incomeId'));
+  });
+}

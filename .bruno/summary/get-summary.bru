@@ -1,0 +1,38 @@
+meta {
+  name: Get summary for date range
+  type: http
+  seq: 36
+}
+
+get {
+  url: {{baseUrl}}/api/v1/summary?startDate=2020-01-01&endDate=2020-01-31
+  auth: none
+}
+
+tests {
+  test('should return 200 OK', () => {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test('totals and balance should be numbers', () => {
+    const body = res.getBody();
+    expect(typeof body.totalIncome).to.equal('number');
+    expect(typeof body.totalExpenses).to.equal('number');
+    expect(typeof body.balance).to.equal('number');
+  });
+
+  test('balance should equal totalIncome minus totalExpenses', () => {
+    const body = res.getBody();
+    const expectedBalance = body.totalIncome - body.totalExpenses;
+    expect(Math.abs(body.balance - expectedBalance)).to.be.below(0.0001);
+  });
+
+  test('categoryTotals should be an object containing EDUCATION', () => {
+    const body = res.getBody();
+    expect(typeof body.categoryTotals).to.equal('object');
+    expect(body.categoryTotals).to.not.be.null;
+    expect(Array.isArray(body.categoryTotals)).to.be.false;
+    expect(body.categoryTotals).to.have.property('EDUCATION');
+    expect(body.categoryTotals.EDUCATION).to.be.at.least(25);
+  });
+}

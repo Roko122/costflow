@@ -1,0 +1,30 @@
+meta {
+  name: List expenses
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/expenses
+  auth: none
+}
+
+tests {
+  test('should return 200 OK with an array', () => {
+    expect(res.getStatus()).to.equal(200);
+    const body = res.getBody();
+    expect(Array.isArray(body)).to.be.true;
+    expect(body.length).to.be.at.least(1);
+  });
+
+  test('every expense should have the expected fields', () => {
+    const body = res.getBody();
+    for (const expense of body) {
+      expect(expense).to.have.property('id');
+      expect(expense).to.have.property('description');
+      expect(expense).to.have.property('amount');
+      expect(expense).to.have.property('category');
+      expect(expense).to.have.property('date');
+    }
+  });
+}
