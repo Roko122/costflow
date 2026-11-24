@@ -69,9 +69,37 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    name: Deploy
 
     steps:
+      - name: Install Render CLI
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/render-oss/cli/refs/heads/main/bin/install.sh | sh
+          echo "$HOME/.render/bin" >> $GITHUB_PATH
+
       - name: Deploy to Render
-        run: curl --fail-with-body "${RENDER_DEPLOY_HOOK}"
+        timeout-minutes: 5
         env:
-          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+        run: render deploys create ${{ secrets.RENDER_SERVICE_ID }} --wait --confirm
+
+  e2e:
+    needs: deploy
+    runs-on: ubuntu-latest
+    name: E2E tests
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+
+      - name: Install Bruno CLI
+        run: npm install -g @usebruno/cli
+
+      - name: Run E2E tests
+        working-directory: .bruno
+        run: bru run --env Production
