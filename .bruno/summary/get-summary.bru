@@ -35,4 +35,13 @@ tests {
     expect(body.categoryTotals).to.have.property('EDUCATION');
     expect(body.categoryTotals.EDUCATION).to.be.at.least(25);
   });
+
+  test('sourceTotals should be an object containing GIFT', () => {
+    const body = res.getBody();
+    expect(typeof body.sourceTotals).to.equal('object');
+    expect(body.sourceTotals).to.not.be.null;
+    expect(Array.isArray(body.sourceTotals)).to.be.false;
+    expect(body.sourceTotals).to.have.property('GIFT');
+    expect(body.sourceTotals.GIFT).to.be.at.least(100);
+  });
 }

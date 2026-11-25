@@ -60,7 +60,7 @@ filter them by category and time period, and view summaries of their spending.
 | `source`      | `IncomeSource` | Source of income          |
 | `date`        | `LocalDate`    | Date of income            |
 
-### Income categories
+### Income sources
 | Category          | Description                                                                                             |
 |-------------------|---------------------------------------------------------------------------------------------------------|
 | `SALARY`          | Salary and wages                                                                                        |
@@ -139,6 +139,10 @@ Expense summary:
     "PUBLIC_TRANSPORT": 3.20,
     "ENTERTAINMENT": 15.00,
     "SHOPPING": 25.00
+  },
+  "sourceTotals": {
+    "SALARY": 1200.00,
+    "BUSINESS": 300.00
   }
 } 
 ````

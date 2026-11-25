@@ -5,6 +5,7 @@ import fi.rkrs.costflow.dto.response.SummaryResponse;
 import fi.rkrs.costflow.model.Expense;
 import fi.rkrs.costflow.model.ExpenseCategory;
 import fi.rkrs.costflow.model.Income;
+import fi.rkrs.costflow.model.IncomeSource;
 import fi.rkrs.costflow.repository.ExpenseRepository;
 import fi.rkrs.costflow.repository.IncomeRepository;
 import java.math.BigDecimal;
@@ -55,6 +56,10 @@ public class SummaryService {
             List<Income> incomes, List<Expense> expenses, LocalDate startDate, LocalDate endDate) {
         BigDecimal totalIncome = sumOf(incomes.stream().map(Income::getAmount).toList());
         BigDecimal totalExpenses = sumOf(expenses.stream().map(Expense::getAmount).toList());
+        Map<IncomeSource, BigDecimal> sourceTotals = incomes.stream()
+        .collect(Collectors.groupingBy(
+                Income::getSource,
+                Collectors.reducing(BigDecimal.ZERO, Income::getAmount, BigDecimal::add)));
         Map<ExpenseCategory, BigDecimal> categoryTotals = expenses.stream()
                 .collect(Collectors.groupingBy(
                         Expense::getCategory,
@@ -68,11 +73,16 @@ public class SummaryService {
                 averageDailyExpense,
                 findBiggestExpense(expenses),
                 expenses.size(),
-                categoryTotals);
+                categoryTotals,
+                sourceTotals);
         log.debug("Built summary from {} incomes and {} expenses over {} days: "
                         + "totalIncome={} totalExpenses={} balance={} averageDailyExpense={}",
                 incomes.size(), expenses.size(), periodDays, summary.totalIncome(),
                 summary.totalExpenses(), summary.balance(), summary.averageDailyExpense());
+
+        SummaryResponse summary = new SummaryResponse(
+                totalIncome, totalExpenses, totalIncome.subtract(totalExpenses), categoryTotals, sourceTotals);
+
         return summary;
     }
 

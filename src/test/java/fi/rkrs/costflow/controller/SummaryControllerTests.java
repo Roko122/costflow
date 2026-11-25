@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import fi.rkrs.costflow.dto.response.ExpenseResponse;
 import fi.rkrs.costflow.dto.response.SummaryResponse;
 import fi.rkrs.costflow.model.ExpenseCategory;
+import fi.rkrs.costflow.model.IncomeSource;
 import fi.rkrs.costflow.service.SummaryService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -46,7 +47,10 @@ class SummaryControllerTests {
                 3,
                 Map.of(
                         ExpenseCategory.RESTAURANTS, new BigDecimal("45.50"),
-                        ExpenseCategory.ENTERTAINMENT, new BigDecimal("15.00")));
+                        ExpenseCategory.ENTERTAINMENT, new BigDecimal("15.00")),
+                Map.of(
+                        IncomeSource.SALARY, new BigDecimal("1200.00"),
+                        IncomeSource.BUSINESS, new BigDecimal("300.00")));
     }
 
     @Test
@@ -66,7 +70,9 @@ class SummaryControllerTests {
                 .andExpect(jsonPath("$.biggestExpense.date").value("2026-11-02"))
                 .andExpect(jsonPath("$.expenseCount").value(3))
                 .andExpect(jsonPath("$.categoryTotals.RESTAURANTS").value(45.50))
-                .andExpect(jsonPath("$.categoryTotals.ENTERTAINMENT").value(15.00));
+                .andExpect(jsonPath("$.categoryTotals.ENTERTAINMENT").value(15.00))
+                .andExpect(jsonPath("$.sourceTotals.SALARY").value(1200.00))
+                .andExpect(jsonPath("$.sourceTotals.BUSINESS").value(300.00));
 
         verify(summaryService).getSummary();
     }
