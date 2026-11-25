@@ -80,9 +80,6 @@ public class SummaryService {
                 incomes.size(), expenses.size(), periodDays, summary.totalIncome(),
                 summary.totalExpenses(), summary.balance(), summary.averageDailyExpense());
 
-        SummaryResponse summary = new SummaryResponse(
-                totalIncome, totalExpenses, totalIncome.subtract(totalExpenses), categoryTotals, sourceTotals);
-
         return summary;
     }
 
