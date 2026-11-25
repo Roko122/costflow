@@ -9,6 +9,9 @@ public record SummaryResponse(
         BigDecimal totalIncome,
         BigDecimal totalExpenses,
         BigDecimal balance,
+        BigDecimal averageDailyExpense,
+        ExpenseResponse biggestExpense,
+        int expenseCount,
         Map<ExpenseCategory, BigDecimal> categoryTotals,
         Map<IncomeSource, BigDecimal> sourceTotals) {
 }

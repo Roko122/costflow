@@ -278,12 +278,18 @@ paths:
       summary: Get a spending summary
       description: >
         Returns total income, total expenses, the balance
-        (total income minus total expenses), expense totals per category and
-        income totals per source.
+        (total income minus total expenses), the average daily expense,
+        the biggest expense, the number of expenses and expense totals
+        per category and income totals per source..
 
         When both `startDate` and `endDate` are provided, only entries within
         the date range (inclusive) are included. `startDate` must not be after
         `endDate`. Without date parameters, all entries are included.
+
+        `averageDailyExpense` is total expenses divided by the number of days
+        in the period, rounded to two decimals. With a date range the period is
+        the range itself; otherwise it spans from the earliest to the latest
+        entry date. It is `0.00` when the period contains no entries.
       operationId: getSummary
       parameters:
         - $ref: '#/components/parameters/StartDate'
@@ -299,6 +305,14 @@ paths:
                 totalIncome: 1500.00
                 totalExpenses: 88.70
                 balance: 1411.30
+                averageDailyExpense: 12.67
+                biggestExpense:
+                  id: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  description: Groceries
+                  amount: 45.50
+                  category: GROCERIES
+                  date: '2026-11-02'
+                expenseCount: 7
                 categoryTotals:
                   RESTAURANTS: 45.50
                   PUBLIC_TRANSPORT: 3.20
@@ -549,6 +563,24 @@ components:
           format: double
           description: Total income minus total expenses
           example: 1411.30
+        averageDailyExpense:
+          type: number
+          format: double
+          description: >
+            Mean expense per day in the summary period, rounded to two decimals.
+            The period is the requested date range, or the span from the earliest
+            to the latest entry date when no range is given. `0.00` when empty.
+          example: 12.67
+        biggestExpense:
+          allOf:
+            - $ref: '#/components/schemas/ExpenseResponse'
+          nullable: true
+          description: The expense with the highest amount, or `null` when there are no expenses
+        expenseCount:
+          type: integer
+          format: int32
+          description: Number of (filtered) expenses
+          example: 7
         categoryTotals:
           type: object
           description: Expense totals grouped by category. Only categories with expenses are included.
