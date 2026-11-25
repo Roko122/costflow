@@ -6,12 +6,14 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import fi.rkrs.costflow.dto.response.ExpenseResponse;
 import fi.rkrs.costflow.dto.response.SummaryResponse;
 import fi.rkrs.costflow.model.ExpenseCategory;
 import fi.rkrs.costflow.service.SummaryService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Map;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -27,11 +29,21 @@ class SummaryControllerTests {
     @MockitoBean
     private SummaryService summaryService;
 
+    private static final UUID BIGGEST_EXPENSE_ID = UUID.fromString("3fa85f64-5717-4562-b3fc-2c963f66afa6");
+
     private SummaryResponse summary() {
         return new SummaryResponse(
                 new BigDecimal("1500.00"),
                 new BigDecimal("88.70"),
                 new BigDecimal("1411.30"),
+                new BigDecimal("12.50"),
+                new ExpenseResponse(
+                        BIGGEST_EXPENSE_ID,
+                        "Groceries",
+                        new BigDecimal("45.50"),
+                        ExpenseCategory.GROCERIES,
+                        LocalDate.of(2026, 11, 2)),
+                3,
                 Map.of(
                         ExpenseCategory.RESTAURANTS, new BigDecimal("45.50"),
                         ExpenseCategory.ENTERTAINMENT, new BigDecimal("15.00")));
@@ -46,6 +58,13 @@ class SummaryControllerTests {
                 .andExpect(jsonPath("$.totalIncome").value(1500.00))
                 .andExpect(jsonPath("$.totalExpenses").value(88.70))
                 .andExpect(jsonPath("$.balance").value(1411.30))
+                .andExpect(jsonPath("$.averageDailyExpense").value(12.50))
+                .andExpect(jsonPath("$.biggestExpense.id").value(BIGGEST_EXPENSE_ID.toString()))
+                .andExpect(jsonPath("$.biggestExpense.description").value("Groceries"))
+                .andExpect(jsonPath("$.biggestExpense.amount").value(45.50))
+                .andExpect(jsonPath("$.biggestExpense.category").value("GROCERIES"))
+                .andExpect(jsonPath("$.biggestExpense.date").value("2026-11-02"))
+                .andExpect(jsonPath("$.expenseCount").value(3))
                 .andExpect(jsonPath("$.categoryTotals.RESTAURANTS").value(45.50))
                 .andExpect(jsonPath("$.categoryTotals.ENTERTAINMENT").value(15.00));
 

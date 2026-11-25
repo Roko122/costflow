@@ -17,6 +17,7 @@ filter them by category and time period, and view summaries of their spending.
 - Create, read, update and delete expenses and incomes
 - Filter expenses and incomes by category
 - View total expenses and incomes by category and time period
+- View average daily spending, biggest expense and expense count in the summary
 - Validate request data
 - Automated unit tests and containerizing
 
@@ -124,6 +125,15 @@ Expense summary:
   "totalIncome": 1500.00,
   "totalExpenses": 88.70,
   "balance": 1411.30,
+  "averageDailyExpense": 12.67,
+  "biggestExpense": {
+    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "description": "Groceries",
+    "amount": 45.50,
+    "category": "GROCERIES",
+    "date": "2026-11-02"
+  },
+  "expenseCount": 7,
   "categoryTotals": {
     "RESTAURANTS": 45.50,
     "PUBLIC_TRANSPORT": 3.20,

@@ -48,9 +48,10 @@ class SummaryServiceTests {
     @Test
     void getSummaryReturnsCorrectTotalsAndBalance() {
         when(incomeRepository.findAll()).thenReturn(List.of(income("2500.00", DATE), income("800.00", DATE)));
+        Expense biggest = expense("45.90", ExpenseCategory.GROCERIES, DATE);
         when(expenseRepository.findAll()).thenReturn(
                 List.of(
-                        expense("45.90", ExpenseCategory.GROCERIES, DATE),
+                        biggest,
                         expense("9.50", ExpenseCategory.RESTAURANTS, DATE),
                         expense("3.20", ExpenseCategory.RESTAURANTS, DATE)));
 
@@ -59,9 +60,33 @@ class SummaryServiceTests {
         assertThat(summary.totalIncome()).isEqualByComparingTo("3300.00");
         assertThat(summary.totalExpenses()).isEqualByComparingTo("58.60");
         assertThat(summary.balance()).isEqualByComparingTo("3241.40");
+        assertThat(summary.averageDailyExpense()).isEqualByComparingTo("58.60");
+        assertThat(summary.biggestExpense()).isNotNull();
+        assertThat(summary.biggestExpense().id()).isEqualTo(biggest.getId());
+        assertThat(summary.biggestExpense().description()).isEqualTo(biggest.getDescription());
+        assertThat(summary.biggestExpense().amount()).isEqualByComparingTo("45.90");
+        assertThat(summary.biggestExpense().category()).isEqualTo(ExpenseCategory.GROCERIES);
+        assertThat(summary.biggestExpense().date()).isEqualTo(DATE);
+        assertThat(summary.expenseCount()).isEqualTo(3);
         assertThat(summary.categoryTotals()).hasSize(2);
         assertThat(summary.categoryTotals().get(ExpenseCategory.GROCERIES)).isEqualByComparingTo("45.90");
         assertThat(summary.categoryTotals().get(ExpenseCategory.RESTAURANTS)).isEqualByComparingTo("12.70");
+    }
+
+    @Test
+    void getSummaryAveragesExpensesOverTheSpanOfAllEntries() {
+        when(incomeRepository.findAll()).thenReturn(List.of(income("1000.00", LocalDate.of(2026, 10, 25))));
+        when(expenseRepository.findAll()).thenReturn(
+                List.of(
+                        expense("30.00", ExpenseCategory.GROCERIES, LocalDate.of(2026, 11, 1)),
+                        expense("60.00", ExpenseCategory.SHOPPING, LocalDate.of(2026, 11, 2))));
+
+        SummaryResponse summary = summaryService.getSummary();
+
+        assertThat(summary.averageDailyExpense()).isEqualByComparingTo("10.00");
+        assertThat(summary.biggestExpense()).isNotNull();
+        assertThat(summary.biggestExpense().amount()).isEqualByComparingTo("60.00");
+        assertThat(summary.expenseCount()).isEqualTo(2);
     }
 
     @Test
@@ -74,6 +99,9 @@ class SummaryServiceTests {
         assertThat(summary.totalIncome()).isEqualByComparingTo(BigDecimal.ZERO);
         assertThat(summary.totalExpenses()).isEqualByComparingTo(BigDecimal.ZERO);
         assertThat(summary.balance()).isEqualByComparingTo(BigDecimal.ZERO);
+        assertThat(summary.averageDailyExpense()).isEqualByComparingTo(BigDecimal.ZERO);
+        assertThat(summary.biggestExpense()).isNull();
+        assertThat(summary.expenseCount()).isZero();
         assertThat(summary.categoryTotals()).isEmpty();
     }
 
@@ -87,6 +115,9 @@ class SummaryServiceTests {
         assertThat(summary.totalIncome()).isEqualByComparingTo("1200.50");
         assertThat(summary.totalExpenses()).isEqualByComparingTo(BigDecimal.ZERO);
         assertThat(summary.balance()).isEqualByComparingTo("1200.50");
+        assertThat(summary.averageDailyExpense()).isEqualByComparingTo(BigDecimal.ZERO);
+        assertThat(summary.biggestExpense()).isNull();
+        assertThat(summary.expenseCount()).isZero();
         assertThat(summary.categoryTotals()).isEmpty();
     }
 
@@ -100,6 +131,10 @@ class SummaryServiceTests {
         assertThat(summary.totalIncome()).isEqualByComparingTo(BigDecimal.ZERO);
         assertThat(summary.totalExpenses()).isEqualByComparingTo("75.00");
         assertThat(summary.balance()).isEqualByComparingTo("-75.00");
+        assertThat(summary.averageDailyExpense()).isEqualByComparingTo("75.00");
+        assertThat(summary.biggestExpense()).isNotNull();
+        assertThat(summary.biggestExpense().amount()).isEqualByComparingTo("75.00");
+        assertThat(summary.expenseCount()).isEqualTo(1);
     }
 
     @Test
@@ -115,9 +150,26 @@ class SummaryServiceTests {
         assertThat(summary.totalIncome()).isEqualByComparingTo("2500.00");
         assertThat(summary.totalExpenses()).isEqualByComparingTo("45.90");
         assertThat(summary.balance()).isEqualByComparingTo("2454.10");
+        assertThat(summary.averageDailyExpense()).isEqualByComparingTo("1.53");
+        assertThat(summary.biggestExpense()).isNotNull();
+        assertThat(summary.biggestExpense().amount()).isEqualByComparingTo("45.90");
+        assertThat(summary.expenseCount()).isEqualTo(1);
         assertThat(summary.categoryTotals().get(ExpenseCategory.GROCERIES)).isEqualByComparingTo("45.90");
         verify(incomeRepository).findByDateBetween(start, end);
         verify(expenseRepository).findByDateBetween(start, end);
+    }
+
+    @Test
+    void getSummaryByDateRangeRoundsAverageDailyExpenseToTwoDecimals() {
+        LocalDate start = LocalDate.of(2026, 11, 1);
+        LocalDate end = LocalDate.of(2026, 11, 3);
+        when(incomeRepository.findByDateBetween(start, end)).thenReturn(List.of());
+        when(expenseRepository.findByDateBetween(start, end))
+                .thenReturn(List.of(expense("100.00", ExpenseCategory.OTHER, start)));
+
+        SummaryResponse summary = summaryService.getSummary(start, end);
+
+        assertThat(summary.averageDailyExpense()).isEqualByComparingTo("33.33");
     }
 
     @Test
@@ -132,6 +184,9 @@ class SummaryServiceTests {
         assertThat(summary.totalIncome()).isEqualByComparingTo(BigDecimal.ZERO);
         assertThat(summary.totalExpenses()).isEqualByComparingTo(BigDecimal.ZERO);
         assertThat(summary.balance()).isEqualByComparingTo(BigDecimal.ZERO);
+        assertThat(summary.averageDailyExpense()).isEqualByComparingTo(BigDecimal.ZERO);
+        assertThat(summary.biggestExpense()).isNull();
+        assertThat(summary.expenseCount()).isZero();
         assertThat(summary.categoryTotals()).isEmpty();
     }
 
