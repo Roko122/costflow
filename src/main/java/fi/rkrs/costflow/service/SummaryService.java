@@ -4,6 +4,7 @@ import fi.rkrs.costflow.dto.response.SummaryResponse;
 import fi.rkrs.costflow.model.Expense;
 import fi.rkrs.costflow.model.ExpenseCategory;
 import fi.rkrs.costflow.model.Income;
+import fi.rkrs.costflow.model.IncomeSource;
 import fi.rkrs.costflow.repository.ExpenseRepository;
 import fi.rkrs.costflow.repository.IncomeRepository;
 import java.math.BigDecimal;
@@ -50,8 +51,12 @@ public class SummaryService {
                 .collect(Collectors.groupingBy(
                         Expense::getCategory,
                         Collectors.reducing(BigDecimal.ZERO, Expense::getAmount, BigDecimal::add)));
+        Map<IncomeSource, BigDecimal> sourceTotals = incomes.stream()
+                .collect(Collectors.groupingBy(
+                        Income::getSource,
+                        Collectors.reducing(BigDecimal.ZERO, Income::getAmount, BigDecimal::add)));
         SummaryResponse summary = new SummaryResponse(
-                totalIncome, totalExpenses, totalIncome.subtract(totalExpenses), categoryTotals);
+                totalIncome, totalExpenses, totalIncome.subtract(totalExpenses), categoryTotals, sourceTotals);
         log.debug("Built summary from {} incomes and {} expenses: totalIncome={} totalExpenses={} balance={}",
                 incomes.size(), expenses.size(), summary.totalIncome(), summary.totalExpenses(), summary.balance());
         return summary;
