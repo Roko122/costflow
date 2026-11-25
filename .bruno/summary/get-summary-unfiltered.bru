@@ -21,5 +21,7 @@ tests {
     expect(typeof body.balance).to.equal('number');
     expect(typeof body.categoryTotals).to.equal('object');
     expect(body.categoryTotals).to.not.be.null;
+    expect(typeof body.sourceTotals).to.equal('object');
+    expect(body.sourceTotals).to.not.be.null;
   });
 }

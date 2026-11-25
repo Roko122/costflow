@@ -278,7 +278,8 @@ paths:
       summary: Get a spending summary
       description: >
         Returns total income, total expenses, the balance
-        (total income minus total expenses) and expense totals per category.
+        (total income minus total expenses), expense totals per category and
+        income totals per source.
 
         When both `startDate` and `endDate` are provided, only entries within
         the date range (inclusive) are included. `startDate` must not be after
@@ -303,6 +304,9 @@ paths:
                   PUBLIC_TRANSPORT: 3.20
                   ENTERTAINMENT: 15.00
                   SHOPPING: 25.00
+                sourceTotals:
+                  SALARY: 1200.00
+                  BUSINESS: 300.00
         '400':
           $ref: '#/components/responses/BadRequest'
 
@@ -436,7 +440,7 @@ components:
           type: number
           format: double
           description: Amount of the expense in euros. Must be greater than zero.
-          exclusiveMinimum: 0
+          exclusiveMinimum: false
           example: 9.50
         category:
           $ref: '#/components/schemas/ExpenseCategory'
@@ -464,7 +468,7 @@ components:
           type: number
           format: double
           description: Amount of the income in euros. Must be greater than zero.
-          exclusiveMinimum: 0
+          exclusiveMinimum: false
           example: 2500.00
         source:
           $ref: '#/components/schemas/IncomeSource'
@@ -556,6 +560,15 @@ components:
             PUBLIC_TRANSPORT: 3.20
             ENTERTAINMENT: 15.00
             SHOPPING: 25.00
+        sourceTotals:
+          type: object
+          description: Income totals grouped by source. Only sources with incomes are included.
+          additionalProperties:
+            type: number
+            format: double
+          example:
+            SALARY: 1200.00
+            BUSINESS: 300.00
 
     Error:
       type: object

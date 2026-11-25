@@ -42,12 +42,19 @@ class SummaryServiceTests {
     }
 
     private Income income(String amount, LocalDate date) {
-        return new Income(UUID.randomUUID(), "Income", new BigDecimal(amount), IncomeSource.SALARY, date);
+        return income(amount, IncomeSource.SALARY, date);
+    }
+
+    private Income income(String amount, IncomeSource source, LocalDate date) {
+        return new Income(UUID.randomUUID(), "Income", new BigDecimal(amount), source, date);
     }
 
     @Test
     void getSummaryReturnsCorrectTotalsAndBalance() {
-        when(incomeRepository.findAll()).thenReturn(List.of(income("2500.00", DATE), income("800.00", DATE)));
+        when(incomeRepository.findAll()).thenReturn(
+                List.of(
+                        income("2500.00", IncomeSource.SALARY, DATE),
+                        income("800.00", IncomeSource.BUSINESS, DATE)));
         when(expenseRepository.findAll()).thenReturn(
                 List.of(
                         expense("45.90", ExpenseCategory.GROCERIES, DATE),
@@ -62,6 +69,9 @@ class SummaryServiceTests {
         assertThat(summary.categoryTotals()).hasSize(2);
         assertThat(summary.categoryTotals().get(ExpenseCategory.GROCERIES)).isEqualByComparingTo("45.90");
         assertThat(summary.categoryTotals().get(ExpenseCategory.RESTAURANTS)).isEqualByComparingTo("12.70");
+        assertThat(summary.sourceTotals()).hasSize(2);
+        assertThat(summary.sourceTotals().get(IncomeSource.SALARY)).isEqualByComparingTo("2500.00");
+        assertThat(summary.sourceTotals().get(IncomeSource.BUSINESS)).isEqualByComparingTo("800.00");
     }
 
     @Test
@@ -75,6 +85,7 @@ class SummaryServiceTests {
         assertThat(summary.totalExpenses()).isEqualByComparingTo(BigDecimal.ZERO);
         assertThat(summary.balance()).isEqualByComparingTo(BigDecimal.ZERO);
         assertThat(summary.categoryTotals()).isEmpty();
+        assertThat(summary.sourceTotals()).isEmpty();
     }
 
     @Test
@@ -88,6 +99,8 @@ class SummaryServiceTests {
         assertThat(summary.totalExpenses()).isEqualByComparingTo(BigDecimal.ZERO);
         assertThat(summary.balance()).isEqualByComparingTo("1200.50");
         assertThat(summary.categoryTotals()).isEmpty();
+        assertThat(summary.sourceTotals()).hasSize(1);
+        assertThat(summary.sourceTotals().get(IncomeSource.SALARY)).isEqualByComparingTo("1200.50");
     }
 
     @Test
@@ -100,6 +113,7 @@ class SummaryServiceTests {
         assertThat(summary.totalIncome()).isEqualByComparingTo(BigDecimal.ZERO);
         assertThat(summary.totalExpenses()).isEqualByComparingTo("75.00");
         assertThat(summary.balance()).isEqualByComparingTo("-75.00");
+        assertThat(summary.sourceTotals()).isEmpty();
     }
 
     @Test
@@ -116,6 +130,7 @@ class SummaryServiceTests {
         assertThat(summary.totalExpenses()).isEqualByComparingTo("45.90");
         assertThat(summary.balance()).isEqualByComparingTo("2454.10");
         assertThat(summary.categoryTotals().get(ExpenseCategory.GROCERIES)).isEqualByComparingTo("45.90");
+        assertThat(summary.sourceTotals().get(IncomeSource.SALARY)).isEqualByComparingTo("2500.00");
         verify(incomeRepository).findByDateBetween(start, end);
         verify(expenseRepository).findByDateBetween(start, end);
     }
@@ -133,6 +148,7 @@ class SummaryServiceTests {
         assertThat(summary.totalExpenses()).isEqualByComparingTo(BigDecimal.ZERO);
         assertThat(summary.balance()).isEqualByComparingTo(BigDecimal.ZERO);
         assertThat(summary.categoryTotals()).isEmpty();
+        assertThat(summary.sourceTotals()).isEmpty();
     }
 
     @Test

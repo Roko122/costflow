@@ -53,7 +53,8 @@ The collection exercises every endpoint in the OpenAPI spec — 40 requests,
 - Creates fixture expense/income in January 2020, then checks `GET
   /api/v1/summary` (with and without date filters): `totalIncome`,
   `totalExpenses` and `balance` are numbers, `balance = totalIncome -
-  totalExpenses`, and the fixture expense shows up in `categoryTotals`.
+  totalExpenses`, the fixture expense shows up in `categoryTotals`, and the
+  fixture income shows up in `sourceTotals`.
 - Reversed date range → 400.
 - Fixture entries are deleted afterwards (204).
 
