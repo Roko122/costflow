@@ -35,6 +35,7 @@ public class IncomeController {
             @RequestParam(required = false) IncomeSource source,
             @RequestParam(required = false) LocalDate startDate,
             @RequestParam(required = false) LocalDate endDate) {
+        validateDateParameters(startDate, endDate);
         List<IncomeResponse> incomes;
         if (source != null && startDate != null && endDate != null) {
             incomes = incomeService.getBySourceAndDateBetween(source, startDate, endDate);
@@ -69,5 +70,11 @@ public class IncomeController {
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
         incomeService.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    private void validateDateParameters(LocalDate startDate, LocalDate endDate) {
+        if ((startDate == null) != (endDate == null)) {
+            throw new IllegalArgumentException("Both startDate and endDate must be provided together");
+        }
     }
 }

@@ -170,6 +170,34 @@ class IncomeControllerTests {
     }
 
     @Test
+    void getAllWithOnlyStartDateReturns400() throws Exception {
+        mockMvc.perform(get("/api/v1/incomes")
+                        .param("startDate", "2026-10-01"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(
+                        "Both startDate and endDate must be provided together"));
+    }
+
+    @Test
+    void getAllWithOnlyEndDateReturns400() throws Exception {
+        mockMvc.perform(get("/api/v1/incomes")
+                        .param("endDate", "2026-10-31"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(
+                        "Both startDate and endDate must be provided together"));
+    }
+
+    @Test
+    void getAllWithSourceAndOnlyStartDateReturns400() throws Exception {
+        mockMvc.perform(get("/api/v1/incomes")
+                        .param("source", "SALARY")
+                        .param("startDate", "2026-10-01"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(
+                        "Both startDate and endDate must be provided together"));
+    }
+
+    @Test
     void getByIdReturns200WithIncome() throws Exception {
         when(incomeService.getById(ID)).thenReturn(response("Monthly salary", "2500.00"));
 

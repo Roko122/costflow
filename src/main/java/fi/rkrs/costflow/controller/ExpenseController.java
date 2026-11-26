@@ -35,6 +35,7 @@ public class ExpenseController {
             @RequestParam(required = false) ExpenseCategory category,
             @RequestParam(required = false) LocalDate startDate,
             @RequestParam(required = false) LocalDate endDate) {
+        validateDateParameters(startDate, endDate);
         List<ExpenseResponse> expenses;
         if (category != null && startDate != null && endDate != null) {
             expenses = expenseService.getByCategoryAndDateBetween(category, startDate, endDate);
@@ -69,5 +70,11 @@ public class ExpenseController {
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
         expenseService.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    private void validateDateParameters(LocalDate startDate, LocalDate endDate) {
+        if ((startDate == null) != (endDate == null)) {
+            throw new IllegalArgumentException("Both startDate and endDate must be provided together");
+        }
     }
 }
