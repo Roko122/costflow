@@ -156,6 +156,21 @@ The API validates incoming data:
 - Expense and Income date cannot be in the future.
 - Start date cannot be after end date when searching with dates.
 
+### Error responses
+All errors use the same JSON shape:
+
+````json
+{
+  "status": 404,
+  "error": "Not Found",
+  "message": "Expense not found with id: 3fa85f64-5717-4562-b3fc-2c963f66afa6"
+}
+````
+
+- `status` - HTTP status code.
+- `error` - HTTP status reason phrase.
+- `message` - Human-readable explanation of what went wrong.
+
 ### HTTP status codes:
 - `200 OK` - Request successful
 - `201 Created` - Expense created

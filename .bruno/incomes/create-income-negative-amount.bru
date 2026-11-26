@@ -26,7 +26,7 @@ tests {
 
   test('should return an error mentioning amount', () => {
     const body = res.getBody();
-    expect(body).to.have.property('error');
-    expect(body.error).to.include('amount');
+    expect(body).to.have.property('message');
+    expect(body.message).to.include('amount');
   });
 }

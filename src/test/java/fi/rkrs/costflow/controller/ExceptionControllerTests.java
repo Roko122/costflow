@@ -40,7 +40,9 @@ class ExceptionControllerTests {
 
         mockMvc.perform(get("/api/v1/expenses/{id}", MISSING_ID))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.error").value("Expense not found with id: " + MISSING_ID));
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.error").value("Not Found"))
+                .andExpect(jsonPath("$.message").value("Expense not found with id: " + MISSING_ID));
     }
 
     @Test
@@ -49,7 +51,9 @@ class ExceptionControllerTests {
 
         mockMvc.perform(get("/api/v1/incomes/{id}", MISSING_ID))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.error").value("Income not found with id: " + MISSING_ID));
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.error").value("Not Found"))
+                .andExpect(jsonPath("$.message").value("Income not found with id: " + MISSING_ID));
     }
 
     @Test
@@ -58,22 +62,24 @@ class ExceptionControllerTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"description\":\"\",\"amount\":\"-1\",\"category\":\"OTHER\",\"date\":\"2026-11-02\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value(containsString("amount: must be greater than 0")))
-                .andExpect(jsonPath("$.error").value(containsString("description: must not be blank")));
+                .andExpect(jsonPath("$.message").value(containsString("Validation failed: ")))
+                .andExpect(jsonPath("$.message").value(containsString("amount: must be greater than 0")))
+                .andExpect(jsonPath("$.message").value(containsString("description: must not be blank")));
     }
 
     @Test
     void invalidDateParameterReturns400Response() throws Exception {
         mockMvc.perform(get("/api/v1/expenses").param("startDate", "not-a-date"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("Invalid value for parameter: startDate"));
+                .andExpect(jsonPath("$.message").value(
+                        "Invalid value for parameter 'startDate'. Expected type: LocalDate."));
     }
 
     @Test
     void unknownPathReturns404Response() throws Exception {
         mockMvc.perform(get("/api/v1/nothing"))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.error").value("Resource not found"));
+                .andExpect(jsonPath("$.message").value("No resource was found for path '/api/v1/nothing'."));
     }
 
     @Test
@@ -83,7 +89,8 @@ class ExceptionControllerTests {
                     return request;
                 }))
                 .andExpect(status().isMethodNotAllowed())
-                .andExpect(jsonPath("$.error").value("Method not allowed"));
+                .andExpect(jsonPath("$.message").value(
+                        "HTTP method PATCH is not supported for this endpoint. Allowed methods: DELETE, GET, PUT."));
     }
 
     @Test
@@ -92,6 +99,9 @@ class ExceptionControllerTests {
 
         mockMvc.perform(get("/api/v1/expenses/{id}", MISSING_ID))
                 .andExpect(status().isInternalServerError())
-                .andExpect(jsonPath("$.error").value("Internal server error"));
+                .andExpect(jsonPath("$.status").value(500))
+                .andExpect(jsonPath("$.error").value("Internal Server Error"))
+                .andExpect(jsonPath("$.message").value(
+                        "An unexpected internal server error occurred. Please try again later."));
     }
 }

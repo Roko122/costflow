@@ -1,12 +1,14 @@
 package fi.rkrs.costflow.controller;
 
+import fi.rkrs.costflow.dto.response.ErrorResponse;
 import fi.rkrs.costflow.exception.ExpenseNotFoundException;
 import fi.rkrs.costflow.exception.IncomeNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
-import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -22,88 +24,97 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 public class ExceptionController {
 
     @ExceptionHandler(ExpenseNotFoundException.class)
-    public ResponseEntity<Map<String, String>> handleExpenseNotFound(
+    public ResponseEntity<ErrorResponse> handleExpenseNotFound(
             ExpenseNotFoundException exception, HttpServletRequest request) {
-        log.warn("Request rejected: {} {} -> {} ({})", request.getMethod(), request.getRequestURI(),
-                HttpStatus.NOT_FOUND.value(), exception.getMessage());
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(Map.of("error", exception.getMessage()));
+        return reject(HttpStatus.NOT_FOUND, exception.getMessage(), request);
     }
 
     @ExceptionHandler(IncomeNotFoundException.class)
-    public ResponseEntity<Map<String, String>> handleIncomeNotFound(
+    public ResponseEntity<ErrorResponse> handleIncomeNotFound(
             IncomeNotFoundException exception, HttpServletRequest request) {
-        log.warn("Request rejected: {} {} -> {} ({})", request.getMethod(), request.getRequestURI(),
-                HttpStatus.NOT_FOUND.value(), exception.getMessage());
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(Map.of("error", exception.getMessage()));
+        return reject(HttpStatus.NOT_FOUND, exception.getMessage(), request);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, String>> handleValidation(
+    public ResponseEntity<ErrorResponse> handleValidation(
             MethodArgumentNotValidException exception, HttpServletRequest request) {
-        String message = exception.getBindingResult().getFieldErrors().stream()
+        String details = exception.getBindingResult().getFieldErrors().stream()
                 .map(error -> error.getField() + ": " + error.getDefaultMessage())
                 .collect(Collectors.joining("; "));
-        log.warn("Request rejected: {} {} -> {} (Validation failed: {})", request.getMethod(),
-                request.getRequestURI(), HttpStatus.BAD_REQUEST.value(), message);
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(Map.of("error", message));
+        String message = details.isBlank()
+                ? "Validation failed for the request."
+                : "Validation failed: " + details;
+        return reject(HttpStatus.BAD_REQUEST, message, request);
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<Map<String, String>> handleTypeMismatch(
+    public ResponseEntity<ErrorResponse> handleTypeMismatch(
             MethodArgumentTypeMismatchException exception, HttpServletRequest request) {
-        log.warn("Request rejected: {} {} -> {} (Invalid value for parameter: {})", request.getMethod(),
-                request.getRequestURI(), HttpStatus.BAD_REQUEST.value(), exception.getName());
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(Map.of("error", "Invalid value for parameter: " + exception.getName()));
+        String expectedType = exception.getRequiredType() == null
+                ? "a valid value"
+                : exception.getRequiredType().getSimpleName();
+        String message = "Invalid value for parameter '" + exception.getName()
+                + "'. Expected type: " + expectedType + ".";
+        return reject(HttpStatus.BAD_REQUEST, message, request);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<Map<String, String>> handleUnreadable(
+    public ResponseEntity<ErrorResponse> handleUnreadable(
             HttpMessageNotReadableException exception, HttpServletRequest request) {
-        log.warn("Request rejected: {} {} -> {} (Malformed request body)", request.getMethod(),
-                request.getRequestURI(), HttpStatus.BAD_REQUEST.value());
         log.debug("Could not read request body for {} {}", request.getMethod(), request.getRequestURI(),
                 exception);
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(Map.of("error", "Malformed request body"));
+        String message = "The request body is missing or malformed. "
+                + "Provide a valid JSON payload that matches the expected schema.";
+        return reject(HttpStatus.BAD_REQUEST, message, request);
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
-    public ResponseEntity<Map<String, String>> handleNoResource(
+    public ResponseEntity<ErrorResponse> handleNoResource(
             NoResourceFoundException exception, HttpServletRequest request) {
-        log.warn("Request rejected: {} {} -> {} (Resource not found)", request.getMethod(),
-                request.getRequestURI(), HttpStatus.NOT_FOUND.value());
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(Map.of("error", "Resource not found"));
+        String message = "No resource was found for path '" + request.getRequestURI() + "'.";
+        return reject(HttpStatus.NOT_FOUND, message, request);
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
-    public ResponseEntity<Map<String, String>> handleMethodNotSupported(
+    public ResponseEntity<ErrorResponse> handleMethodNotSupported(
             HttpRequestMethodNotSupportedException exception, HttpServletRequest request) {
-        log.warn("Request rejected: {} {} -> {} (Method not supported: {})", request.getMethod(),
-                request.getRequestURI(), HttpStatus.METHOD_NOT_ALLOWED.value(), exception.getMethod());
-        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
-                .body(Map.of("error", "Method not allowed"));
+        String message = "HTTP method " + exception.getMethod()
+                + " is not supported for this endpoint." + describeSupportedMethods(exception);
+        return reject(HttpStatus.METHOD_NOT_ALLOWED, message, request);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<Map<String, String>> handleIllegalArgument(
+    public ResponseEntity<ErrorResponse> handleIllegalArgument(
             IllegalArgumentException exception, HttpServletRequest request) {
-        log.warn("Request rejected: {} {} -> {} ({})", request.getMethod(), request.getRequestURI(),
-                HttpStatus.BAD_REQUEST.value(), exception.getMessage());
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(Map.of("error", exception.getMessage()));
+        return reject(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<Map<String, String>> handleUnexpected(
+    public ResponseEntity<ErrorResponse> handleUnexpected(
             Exception exception, HttpServletRequest request) {
         log.error("Unhandled exception for {} {}: {}",
                 request.getMethod(), request.getRequestURI(), exception.getMessage(), exception);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("error", "Internal server error"));
+                .body(ErrorResponse.of(HttpStatus.INTERNAL_SERVER_ERROR,
+                        "An unexpected internal server error occurred. Please try again later."));
+    }
+
+    private ResponseEntity<ErrorResponse> reject(
+            HttpStatus status, String message, HttpServletRequest request) {
+        log.warn("Request rejected: {} {} -> {} ({})", request.getMethod(), request.getRequestURI(),
+                status.value(), message);
+        return ResponseEntity.status(status).body(ErrorResponse.of(status, message));
+    }
+
+    private static String describeSupportedMethods(HttpRequestMethodNotSupportedException exception) {
+        Set<HttpMethod> supportedMethods = exception.getSupportedHttpMethods();
+        if (supportedMethods == null || supportedMethods.isEmpty()) {
+            return "";
+        }
+        String allowed = supportedMethods.stream()
+                .map(HttpMethod::name)
+                .sorted()
+                .collect(Collectors.joining(", "));
+        return " Allowed methods: " + allowed + ".";
     }
 }
