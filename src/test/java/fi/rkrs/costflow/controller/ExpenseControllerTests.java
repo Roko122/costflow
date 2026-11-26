@@ -72,8 +72,8 @@ class ExpenseControllerTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestJson("", "-1", "2026-11-02")))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value(containsString("amount: must be greater than 0")))
-                .andExpect(jsonPath("$.error").value(containsString("description: must not be blank")));
+                .andExpect(jsonPath("$.message").value(containsString("amount: must be greater than 0")))
+                .andExpect(jsonPath("$.message").value(containsString("description: must not be blank")));
     }
 
     @Test
@@ -82,7 +82,8 @@ class ExpenseControllerTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestJson("Lunch", "0", "2026-11-02")))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("amount: must be greater than 0"));
+                .andExpect(jsonPath("$.error").value("Bad Request"))
+                .andExpect(jsonPath("$.message").value("Validation failed: amount: must be greater than 0"));
     }
 
     @Test
@@ -91,7 +92,8 @@ class ExpenseControllerTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestJson("Lunch", "9.50", "2099-01-01")))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("date: must be a date in the past or in the present"));
+                .andExpect(jsonPath("$.message").value(
+                        "Validation failed: date: must be a date in the past or in the present"));
     }
 
     @Test
@@ -100,14 +102,16 @@ class ExpenseControllerTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"description\":\"Lunch\",\"amount\":\"9.50\",\"category\":\"FOO\",\"date\":\"2026-11-02\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("Malformed request body"));
+                .andExpect(jsonPath("$.message").value(
+                        "The request body is missing or malformed. Provide a valid JSON payload that matches the expected schema."));
     }
 
     @Test
     void getAllWithUnknownCategoryParamReturns400() throws Exception {
         mockMvc.perform(get("/api/v1/expenses").param("category", "FOO"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("Invalid value for parameter: category"));
+                .andExpect(jsonPath("$.message").value(
+                        "Invalid value for parameter 'category'. Expected type: ExpenseCategory."));
     }
 
     @Test
@@ -189,7 +193,9 @@ class ExpenseControllerTests {
 
         mockMvc.perform(get("/api/v1/expenses/{id}", ID))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.error").value("Expense not found with id: " + ID));
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.error").value("Not Found"))
+                .andExpect(jsonPath("$.message").value("Expense not found with id: " + ID));
     }
 
     @Test

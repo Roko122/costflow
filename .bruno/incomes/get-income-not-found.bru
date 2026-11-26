@@ -16,7 +16,7 @@ tests {
 
   test('should return an error message', () => {
     const body = res.getBody();
-    expect(body).to.have.property('error');
-    expect(body.error).to.include('Income not found');
+    expect(body).to.have.property('message');
+    expect(body.message).to.include('Income not found');
   });
 }

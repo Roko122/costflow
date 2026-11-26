@@ -26,6 +26,6 @@ tests {
 
   test('should return an error message', () => {
     const body = res.getBody();
-    expect(body).to.have.property('error');
+    expect(body).to.have.property('message');
   });
 }

@@ -73,8 +73,8 @@ class IncomeControllerTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestJson("", "-1", "2026-11-02")))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value(containsString("amount: must be greater than 0")))
-                .andExpect(jsonPath("$.error").value(containsString("description: must not be blank")));
+                .andExpect(jsonPath("$.message").value(containsString("amount: must be greater than 0")))
+                .andExpect(jsonPath("$.message").value(containsString("description: must not be blank")));
     }
 
     @Test
@@ -83,7 +83,8 @@ class IncomeControllerTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestJson("Monthly salary", "2500.00", "2099-01-01")))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("date: must be a date in the past or in the present"));
+                .andExpect(jsonPath("$.message").value(
+                        "Validation failed: date: must be a date in the past or in the present"));
     }
 
     @Test
@@ -92,14 +93,16 @@ class IncomeControllerTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"description\":\"Salary\",\"amount\":\"2500.00\",\"source\":\"FOO\",\"date\":\"2026-11-02\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("Malformed request body"));
+                .andExpect(jsonPath("$.message").value(
+                        "The request body is missing or malformed. Provide a valid JSON payload that matches the expected schema."));
     }
 
     @Test
     void getAllWithUnknownSourceParamReturns400() throws Exception {
         mockMvc.perform(get("/api/v1/incomes").param("source", "FOO"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("Invalid value for parameter: source"));
+                .andExpect(jsonPath("$.message").value(
+                        "Invalid value for parameter 'source'. Expected type: IncomeSource."));
     }
 
     @Test
@@ -181,7 +184,9 @@ class IncomeControllerTests {
 
         mockMvc.perform(get("/api/v1/incomes/{id}", ID))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.error").value("Income not found with id: " + ID));
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.error").value("Not Found"))
+                .andExpect(jsonPath("$.message").value("Income not found with id: " + ID));
     }
 
     @Test

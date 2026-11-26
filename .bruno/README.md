@@ -41,7 +41,7 @@ The collection exercises every endpoint in the OpenAPI spec — 40 requests,
   update (200) → delete (204) → get deleted (404). The created `id` is passed
   between requests via the runtime variable `expenseId`.
 - Validation and errors: zero amount, empty description, invalid category,
-  future date, missing fields, malformed JSON body (all 400 with `error`
+  future date, missing fields, malformed JSON body (all 400 with a `message`
   body), unknown id (404), invalid UUID path param (400), reversed date range
   and unparseable date filter (400).
 
