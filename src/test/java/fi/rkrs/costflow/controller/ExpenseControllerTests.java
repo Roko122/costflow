@@ -179,6 +179,34 @@ class ExpenseControllerTests {
     }
 
     @Test
+    void getAllWithOnlyStartDateReturns400() throws Exception {
+        mockMvc.perform(get("/api/v1/expenses")
+                        .param("startDate", "2026-10-01"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(
+                        "Both startDate and endDate must be provided together"));
+    }
+
+    @Test
+    void getAllWithOnlyEndDateReturns400() throws Exception {
+        mockMvc.perform(get("/api/v1/expenses")
+                        .param("endDate", "2026-10-31"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(
+                        "Both startDate and endDate must be provided together"));
+    }
+
+    @Test
+    void getAllWithCategoryAndOnlyStartDateReturns400() throws Exception {
+        mockMvc.perform(get("/api/v1/expenses")
+                        .param("category", "RESTAURANTS")
+                        .param("startDate", "2026-10-01"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(
+                        "Both startDate and endDate must be provided together"));
+    }
+
+    @Test
     void getByIdReturns200WithExpense() throws Exception {
         when(expenseService.getById(ID)).thenReturn(response("Lunch", "9.50"));
 

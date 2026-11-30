@@ -39,7 +39,9 @@ paths:
 
         - `category` with both dates - expenses in the category within the date range
 
-        Note: `startDate` must not be after `endDate`.
+        Note: `startDate` and `endDate` must be provided together, and `startDate`
+        must not be after `endDate`. Providing only one of the dates returns
+        `400 Bad Request`.
       operationId: listExpenses
       parameters:
         - $ref: '#/components/parameters/ExpenseCategoryFilter'
@@ -162,7 +164,9 @@ paths:
 
         - `source` with both dates - incomes from the source within the date range
 
-        Note: `startDate` must not be after `endDate`.
+        Note: `startDate` and `endDate` must be provided together, and `startDate`
+        must not be after `endDate`. Providing only one of the dates returns
+        `400 Bad Request`.
       operationId: listIncomes
       parameters:
         - $ref: '#/components/parameters/IncomeSourceFilter'
@@ -360,7 +364,9 @@ components:
       name: startDate
       in: query
       required: false
-      description: Start of the date range (inclusive). Must not be after `endDate`.
+      description: >-
+        Start of the date range (inclusive). Must be provided together with
+        `endDate` and must not be after it.
       schema:
         type: string
         format: date
@@ -369,7 +375,7 @@ components:
       name: endDate
       in: query
       required: false
-      description: End of the date range (inclusive)
+      description: End of the date range (inclusive). Must be provided together with `startDate`.
       schema:
         type: string
         format: date
