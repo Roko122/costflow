@@ -77,6 +77,26 @@ class ExpenseControllerTests {
     }
 
     @Test
+    void createWithMoreThanTwoDecimalsReturns400() throws Exception {
+        mockMvc.perform(post("/api/v1/expenses")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson("Lunch", "1.214335", "2026-11-02")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(
+                        "Validation failed: amount: must have at most 2 decimal places"));
+    }
+
+    @Test
+    void createWithTooLongDescriptionReturns400() throws Exception {
+        mockMvc.perform(post("/api/v1/expenses")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson("a".repeat(256), "9.50", "2026-11-02")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(
+                        "Validation failed: description: must be at most 255 characters"));
+    }
+
+    @Test
     void createWithZeroAmountReturns400() throws Exception {
         mockMvc.perform(post("/api/v1/expenses")
                         .contentType(MediaType.APPLICATION_JSON)

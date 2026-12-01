@@ -66,6 +66,46 @@ class CreateExpenseRequestTests {
     }
 
     @Test
+    void amountWithMoreThanTwoDecimalsIsRejected() {
+        Set<ConstraintViolation<CreateExpenseRequest>> violations =
+                validator.validate(createRequest(
+                        "Lunch", "1.214335", ExpenseCategory.RESTAURANTS, LocalDate.now()));
+
+        assertThat(violations).hasSize(1);
+        assertThat(violations.iterator().next().getPropertyPath().toString()).isEqualTo("amount");
+        assertThat(violations.iterator().next().getMessage())
+                .isEqualTo("must have at most 2 decimal places");
+    }
+
+    @Test
+    void amountWithTwoDecimalsIsAccepted() {
+        CreateExpenseRequest request = createRequest(
+                "Lunch", "1.21", ExpenseCategory.RESTAURANTS, LocalDate.now());
+
+        assertThat(validator.validate(request)).isEmpty();
+    }
+
+    @Test
+    void descriptionLongerThan255CharactersIsRejected() {
+        Set<ConstraintViolation<CreateExpenseRequest>> violations =
+                validator.validate(createRequest(
+                        "a".repeat(256), "9.50", ExpenseCategory.RESTAURANTS, LocalDate.now()));
+
+        assertThat(violations).hasSize(1);
+        assertThat(violations.iterator().next().getPropertyPath().toString()).isEqualTo("description");
+        assertThat(violations.iterator().next().getMessage())
+                .isEqualTo("must be at most 255 characters");
+    }
+
+    @Test
+    void descriptionWith255CharactersIsAccepted() {
+        CreateExpenseRequest request = createRequest(
+                "a".repeat(255), "9.50", ExpenseCategory.RESTAURANTS, LocalDate.now());
+
+        assertThat(validator.validate(request)).isEmpty();
+    }
+
+    @Test
     void futureDateIsRejected() {
         Set<ConstraintViolation<CreateExpenseRequest>> violations =
                 validator.validate(createRequest(

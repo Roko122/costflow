@@ -78,6 +78,26 @@ class IncomeControllerTests {
     }
 
     @Test
+    void createWithMoreThanTwoDecimalsReturns400() throws Exception {
+        mockMvc.perform(post("/api/v1/incomes")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson("Monthly salary", "1.214335", "2026-11-02")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(
+                        "Validation failed: amount: must have at most 2 decimal places"));
+    }
+
+    @Test
+    void createWithTooLongDescriptionReturns400() throws Exception {
+        mockMvc.perform(post("/api/v1/incomes")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson("a".repeat(256), "2500.00", "2026-11-02")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(
+                        "Validation failed: description: must be at most 255 characters"));
+    }
+
+    @Test
     void createWithFutureDateReturns400() throws Exception {
         mockMvc.perform(post("/api/v1/incomes")
                         .contentType(MediaType.APPLICATION_JSON)
