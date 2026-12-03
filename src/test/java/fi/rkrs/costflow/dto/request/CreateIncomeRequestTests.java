@@ -67,6 +67,46 @@ class CreateIncomeRequestTests {
     }
 
     @Test
+    void amountWithMoreThanTwoDecimalsIsRejected() {
+        Set<ConstraintViolation<CreateIncomeRequest>> violations =
+                validator.validate(createRequest(
+                        "Monthly salary", "1.214335", IncomeSource.SALARY, LocalDate.now()));
+
+        assertThat(violations).hasSize(1);
+        assertThat(violations.iterator().next().getPropertyPath().toString()).isEqualTo("amount");
+        assertThat(violations.iterator().next().getMessage())
+                .isEqualTo("must have at most 2 decimal places");
+    }
+
+    @Test
+    void amountWithTwoDecimalsIsAccepted() {
+        CreateIncomeRequest request = createRequest(
+                "Monthly salary", "1.21", IncomeSource.SALARY, LocalDate.now());
+
+        assertThat(validator.validate(request)).isEmpty();
+    }
+
+    @Test
+    void descriptionLongerThan255CharactersIsRejected() {
+        Set<ConstraintViolation<CreateIncomeRequest>> violations =
+                validator.validate(createRequest(
+                        "a".repeat(256), "3200.00", IncomeSource.SALARY, LocalDate.now()));
+
+        assertThat(violations).hasSize(1);
+        assertThat(violations.iterator().next().getPropertyPath().toString()).isEqualTo("description");
+        assertThat(violations.iterator().next().getMessage())
+                .isEqualTo("must be at most 255 characters");
+    }
+
+    @Test
+    void descriptionWith255CharactersIsAccepted() {
+        CreateIncomeRequest request = createRequest(
+                "a".repeat(255), "3200.00", IncomeSource.SALARY, LocalDate.now());
+
+        assertThat(validator.validate(request)).isEmpty();
+    }
+
+    @Test
     void futureDateIsRejected() {
         Set<ConstraintViolation<CreateIncomeRequest>> violations =
                 validator.validate(createRequest(
